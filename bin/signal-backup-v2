@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Decrypt Signal Android backup-v2 snapshots; pull one attachment later.
+# Wrapper around signal-backup-v2/scripts/signal_backup_v2.py
+set -euo pipefail
+
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+candidates=(
+	"${HOME}/.claude/skills/signal-backup-v2/scripts/signal_backup_v2.py"
+	"${here}/../agent/skills/signal-backup-v2/scripts/signal_backup_v2.py"
+)
+
+for script in "${candidates[@]}"; do
+	if [[ -f $script ]]; then
+		exec python3 "$script" "$@"
+	fi
+done
+
+echo "signal_backup_v2.py not found (install signal-backup-v2)" >&2
+exit 1

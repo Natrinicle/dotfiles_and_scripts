@@ -31,12 +31,12 @@ out of exports via `${HOME}` / `{...}` placeholders.
 │   ├── bashrc
 │   ├── bash_aliases
 │   └── bash_aliases.d/
-├── bin/                           # PATH commands (+ voice-recorder, unpack-artifact, rperks, find-patch-queue, gpg-git-commit, adf-ocr, screenshot-window, ephemeral-display)
+├── bin/                           # PATH commands (+ voice-recorder, unpack-artifact, rperks, find-patch-queue, gpg-git-commit, adf-ocr, screenshot-window, ephemeral-display, signal-backup-v2)
 ├── lib/                           # Off-PATH helpers (adf-ocr.py → ~/.local/lib)
 ├── share/                         # Optional unit files / non-PATH assets
 ├── agent/                         # Shared Claude + Grok pack
 │   ├── rules/                     # 48 rules → ~/.claude/rules + ~/.grok/rules
-│   ├── skills/                    # 148 skills → ~/.claude/skills + ~/.grok/skills
+│   ├── skills/                    # 150 skills → ~/.claude/skills + ~/.grok/skills
 │   ├── agents/                    # 10 EGM personas → ~/.claude/agents + ~/.grok/agents
 │   ├── resources/                 # shared checklists + EGM docs → ~/.claude/resources
 │   ├── hooks/                     # spawn-subagent-local-pin.py, retarget-grok-plugin-symlinks.py, prefer-spawn-search.py, mempalace-postcompact-index.py, control-plane-exposure.py (register in settings.json)
@@ -185,7 +185,7 @@ Optional **MemPalace multi-RW hub** (Qdrant compose, systemd HTTP hub, write
 daemon, Claude/Grok client snippets): `examples/mempalace-multi-rw/`. Copy
 those units yourself; `install.sh` does not enable them.
 
-**Skills** (148) include packaging (`package-toolkit` classifies generic pack
+**Skills** (150) include packaging (`package-toolkit` classifies generic pack
 vs repo-specific product work, then resolves `general_pack` from host
 `toolkit-homes.yaml`; example under
 `package-toolkit/references/toolkit-homes.example.yaml`), scanners, PII detection, MemPalace
@@ -233,6 +233,8 @@ stay on `thread-screenshots-*`),
 `license-provenance` (SPDX / copy-risk checklist),
 `claim-source-check` (cheap checker: claim + source only; vault supported pages),
 `leftover-account-sessions` (own-device ADB privacy audit: IME, appops, XPL-EX overlay, KDE Connect trusted names),
+`formbook` (markdown-first court-filing templates; Typst/formbook analysis),
+`signal-backup-v2` (own-device Signal Android backup-v2: AEP decrypt of snapshot `main`/`metadata`/`files` list; one attachment later; PATH `signal-backup-v2`),
 `k8s-control-plane-vpn` (close Kubernetes API/kubelet/etcd off the WAN; overlay VPN optional; hook `control-plane-exposure`),
 merged public skills (`grilling`, `wait-what`, `wayfinder`, `codebase-design`,
 `writing-for-agents`, `wizard`, `to-questionnaire`, `prototype`, `to-tickets`,
@@ -326,6 +328,7 @@ See `agent/examples/EXCLUDED.md` for large or non-portable items left out of thi
 | OSRM / Google Calendar | Public routing service (or any maps lookup) and calendar connector used by `travel-aware-event-reminders` for drive time and pop-up reminders. Home address and time zone are caller-supplied. |
 | Design galleries (`recent.design`, `landdding.com`, `60fps.design`, `footer.design`, `gentleface.com`, …) | Public inspiration URLs in `design-inspiration`. Commercial shops stay optional. |
 | KWin `ScreenShot2` / Spectacle | Window-capture D-Bus interface and the CLI that must not be used for unfocused windows |
+| Signal / `adb` / `cryptography` | Android backup-v2 folder crypto (`signal-backup-v2`). HKDF info strings and `SBACKUP` magic are the wire format. |
 
 Store address and geopin are **not** in the pack. Set `latitude` / `longitude` in your `config.json`.
 

@@ -81,6 +81,7 @@ names it. Do not `mempalace sync` in a way that prunes those drawers.
 | Contacts / messaging analysis | contacts profiles (store carefully; may contain PII) |
 | Change comparisons / Meld-style diffs / YAML JSON dyff | skill `meld-style-diff` |
 | KDE / CUPS custom backend persist | palace `cups-custom-backend lpadmin retry-job last-seen print-manager list vs Add`; skill `cups-custom-backend` |
+| Signal Android backup-v2 / AEP / SignalBackups | skill `signal-backup-v2`; PATH `signal-backup-v2`; palace `Signal backup v2 AEP HKDF main metadata files 2026-11-30` |
 | Window-only screenshot / no activate / /tmp dest | skill `screenshot` then `screenshot-window`; PATH `screenshot-window`; palace `screenshot-window CaptureWindow no-activate /tmp/agent-screenshots 2026-11-17` |
 | Nested Plasma / plasmawindowed / isolated Chromium lab + teardown | skill `ephemeral-display`; PATH `ephemeral-display`; palace `ephemeral-display run chrome-shot plasmawindowed teardown 2026-11-17` |
 

@@ -130,5 +130,10 @@ unrelated media or artifact kinds.
     cuts after it works stay on host **footprint-trimmer** (not in this
     pack). Do not grow those skills to cover test-gated dead-code deletion.
     Do not edit tests to make a cut pass.
+23. **Signal Android backup-v2 / AEP / SignalBackups** → **signal-backup-v2**.
+    PATH `signal-backup-v2`. v1 single `.backup` SQLCipher stays on
+    signalbackup-tools. Signal APK unpack stays on
+    reverse-engineering-protocols. Do not grow leftover-account-sessions
+    into archive decrypt.
 
 Own hardware / own copy only. Do not commit APKs, blobs, or secrets.
