@@ -6,9 +6,10 @@ two directory operands, cwd rg, and rg piped to head. Spawn tax plus
 re-ingest exceeds that one command.
 
 Denies a discovery loop: two+ tree-search invocations in one command, or
-a fourth distinct tree in the session window (default 3 / 10 minutes).
-Named-file grep and stdin grep (ss | grep) never count. Fail-open on
-parse errors. Escape: SUBAGENTS_FIRST_ALLOW_PARENT_SEARCH=1.
+too many distinct grep/rg/find trees in the session window (default 6 /
+10 minutes). list_dir / Glob do not count. Same tree repeats do not
+count. Named-file grep and stdin grep (ss | grep) never count. Fail-open
+on parse errors. Escape: SUBAGENTS_FIRST_ALLOW_PARENT_SEARCH=1.
 """
 
 from __future__ import annotations
@@ -41,7 +42,9 @@ GREP_BINS = SEARCH_BINS - {"find"}
 SEP = frozenset({"|", "||", "&&", ";", "&", "|&"})
 PIPE = frozenset({"|", "|&"})
 # Longer first so `||` / `&&` / `|&` are not split into `|` / `&`.
-GLUED_SEPS = ("||", "&&", "|&", "|", ";", "&")
+# Do not glued-split a bare `|` — that turns `rg 'foo|bar'` into two
+# searches. Spaced pipes (`rg a | rg b`) are already their own tokens.
+GLUED_SEPS = ("||", "&&", "|&", ";", "&")
 FLAGS_WITH_ARG = frozenset(
     {
         "-e",
@@ -66,16 +69,13 @@ FLAGS_WITH_ARG = frozenset(
 )
 
 BLOCK_REASON = (
-    "Nested discovery loop blocked (rule subagents-first, hook "
-    "prefer-spawn-search). SPAWN a child (or skill agent-graphs). One "
-    "search command stays on the parent, including $HOME / ~/repos / two "
-    "dirs / cwd; spawn tax exceeds that one command. This hook fires on "
-    "compound search, or a fourth distinct tree in 10 minutes. After a "
-    "deny, spawn; do not serial-walk.\n"
+    "SPAWN a child (prefer-spawn-search). Nested discovery loop: compound "
+    "search or too many distinct grep/rg/find trees in 10 min. One search "
+    "command stays on the parent. "
     "Escape: SUBAGENTS_FIRST_ALLOW_PARENT_SEARCH=1."
 )
 
-DEFAULT_MAX = 3
+DEFAULT_MAX = 6
 DEFAULT_WINDOW_SEC = 600
 
 
@@ -319,6 +319,8 @@ def tree_search_paths(
     """Directory paths this tool call searches, or None if not a tree search."""
     if tool not in SEARCH_TOOLS:
         return None
+    if tool in LIST_TOOLS:
+        return None
     if tool in SHELL_TOOLS:
         command = str(_first(tool_input, "command", "cmd", default="") or "")
         paths: list[str] = []
@@ -393,6 +395,16 @@ def _save_calls(path: Path, calls: list[dict[str, Any]]) -> None:
     )
 
 
+def _unique_trees(calls: list[dict[str, Any]]) -> set[str]:
+    out: set[str] = set()
+    for call in calls:
+        stored = call.get("paths")
+        if not isinstance(stored, list):
+            continue
+        out.update(_normalized_paths([str(item) for item in stored]))
+    return out
+
+
 def _streak_should_deny(session_id: str, paths: list[str]) -> bool:
     if not session_id:
         return False
@@ -402,14 +414,11 @@ def _streak_should_deny(session_id: str, paths: list[str]) -> bool:
     state_path = _state_dir() / f"{_session_key(session_id)}.json"
     calls = _load_calls(state_path, now, window)
     normalized = _normalized_paths(paths)
-    if calls:
-        last = calls[-1].get("paths")
-        if (
-            isinstance(last, list)
-            and _normalized_paths([str(p) for p in last]) == normalized
-        ):
-            return False
-    if len(calls) >= limit:
+    unique = _unique_trees(calls)
+    incoming = set(normalized)
+    if incoming and incoming <= unique:
+        return False
+    if len(unique | incoming) > limit:
         return True
     calls.append({"ts": now, "paths": normalized})
     try:

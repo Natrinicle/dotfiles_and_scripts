@@ -104,12 +104,15 @@ Restart the session after changing hook registration.
 `grep|Grep|list_dir|LS|Glob|glob|Bash|bash|run_terminal_command`
 
 **Denies** a nested discovery loop: two+ tree-search invocations in one
-command, or a fourth distinct tree in 10 minutes (env
-`SUBAGENTS_FIRST_PARENT_SEARCH_MAX` / `_WINDOW_SEC`). A **single** search
-command stays allowed, including `$HOME` / `/` / `~/repos`, two directory
-operands, cwd `rg`, unscoped `**`, and `rg | head`. Named-file grep,
-stdin grep (`ss | grep 11434`), and `git status` stay allowed. Fail-open.
-Escape: `SUBAGENTS_FIRST_ALLOW_PARENT_SEARCH=1`.
+command, or too many distinct grep/rg/find trees in 10 minutes (env
+`SUBAGENTS_FIRST_PARENT_SEARCH_MAX`, default 6 /
+`SUBAGENTS_FIRST_PARENT_SEARCH_WINDOW_SEC`). `list_dir` / Glob do not
+count. Same tree repeats do not count. A **single** search command stays
+allowed, including `$HOME` / `/` / `~/repos`, two directory operands,
+cwd `rg`, unscoped `**`, and `rg | head`. Named-file grep, stdin grep
+(`ss | grep 11434`), and `git status` stay allowed. `rg 'foo|bar'` is
+one search. Fail-open. Escape: `SUBAGENTS_FIRST_ALLOW_PARENT_SEARCH=1`.
+Agent-home plus general pack: `harness-rg`.
 
 The deny reason tells the parent: **spawn**. Serial tree-hops after a deny
 fill the parent window. Spawn for search → sub-search → sub-sub-search,

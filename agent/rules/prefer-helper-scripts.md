@@ -38,6 +38,12 @@ pipeline is a reusable diagnostic.
 Signed `git commit`: `gpg-git-commit -C REPO --title STR -- git-commit-args`.
 Never `--no-gpg-sign`. Never paste a passphrase into the transcript.
 
+## Agent-home search
+
+Search `{AGENT_HOME}` (`~/.claude`), `~/.grok`, and the general pack in
+**one** `rg`: `harness-rg PATTERN`. Do not fire a native `grep` per copy.
+`--self-test` is offline.
+
 ## Do not
 
 - Spend thought cycles rediscovering session `DISPLAY` / `WAYLAND_DISPLAY` /

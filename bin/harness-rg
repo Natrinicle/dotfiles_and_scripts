@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# One rg across agent config homes and the general pack.
+# Rule: prefer-helper-scripts / subagents-first.
+set -euo pipefail
+
+usage() {
+	echo "usage: harness-rg [rg-flags] PATTERN" >&2
+	echo "Searches ~/.claude, ~/.grok, and general_pack in one rg." >&2
+	exit 2
+}
+
+if [[ ${1-} == -h || ${1-} == --help ]]; then
+	usage
+fi
+
+if ! command -v rg >/dev/null 2>&1; then
+	echo "harness-rg: rg not found" >&2
+	exit 127
+fi
+
+claude_home="${CLAUDE_CONFIG_DIR:-${HOME}/.claude}"
+grok_home="${GROK_CONFIG_DIR:-${HOME}/.grok}"
+
+pack=""
+for cfg in \
+	"${claude_home}/config/toolkit-homes.yaml" \
+	"${HOME}/.claude/config/toolkit-homes.yaml" \
+	"${HOME}/.grok/config/toolkit-homes.yaml"; do
+	if [[ -f $cfg ]]; then
+		line=$(sed -n 's/^[[:space:]]*general_pack:[[:space:]]*//p' "$cfg" | head -n1)
+		line=${line%%#*}
+		line=${line//\"/}
+		line=${line//\'/}
+		line=${line//\$\{HOME\}/$HOME}
+		line=${line/#\~/$HOME}
+		pack=${line//[[:space:]]/}
+		break
+	fi
+done
+
+dirs=()
+for d in "$claude_home" "$grok_home" "$pack"; do
+	[[ -n $d && -d $d ]] || continue
+	resolved=$(cd "$d" && pwd -P)
+	dup=0
+	if [[ ${#dirs[@]} -gt 0 ]]; then
+		for e in "${dirs[@]}"; do
+			if [[ $e == "$resolved" ]]; then
+				dup=1
+				break
+			fi
+		done
+	fi
+	[[ $dup -eq 1 ]] && continue
+	dirs+=("$resolved")
+done
+
+if [[ ${1-} == --self-test ]]; then
+	echo "harness-rg: rg $(command -v rg)"
+	if [[ ${#dirs[@]} -eq 0 ]]; then
+		echo "harness-rg: no search trees found" >&2
+		exit 1
+	fi
+	printf 'harness-rg: tree %s\n' "${dirs[@]}"
+	exit 0
+fi
+
+if [[ $# -lt 1 ]]; then
+	usage
+fi
+
+if [[ ${#dirs[@]} -eq 0 ]]; then
+	echo "harness-rg: no search trees found" >&2
+	exit 1
+fi
+
+exec rg "$@" "${dirs[@]}"

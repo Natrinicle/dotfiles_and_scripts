@@ -12,13 +12,13 @@ command whose output the parent must read anyway stays on the parent.
 The user does **not** have to say “use subagents”.
 
 Hook `prefer-spawn-search` **denies** a nested discovery loop: two+
-tree-search invocations in one command, or a fourth distinct tree in
-10 minutes (search → sub-search → sub-sub-search, then spawn). After a
-deny, **spawn**. Do not serial-walk trees on the parent. A **single**
-search command stays on the parent, including `$HOME`, `~/repos`, two
-directory operands, cwd `rg`, and `rg | head`. Spawn tax plus re-ingest
-exceeds that one command. Named-file grep and stdin grep (`ss | grep
-11434`) stay on the parent.
+tree-search invocations in one command, or too many distinct grep/rg/find
+trees in 10 minutes (default 6). `list_dir` / Glob do not count. Same
+tree repeats do not count. After a deny, **spawn**. A **single** search
+command stays on the parent, including `$HOME`, `~/repos`, two directory
+operands, cwd `rg`, and `rg | head`. Spawn tax plus re-ingest exceeds
+that one command. Named-file grep and stdin grep (`ss | grep 11434`)
+stay on the parent. Agent-home plus general pack: `harness-rg`.
 
 ## Shape (do not collapse)
 
@@ -26,6 +26,7 @@ exceeds that one command. Named-file grep and stdin grep (`ss | grep
 |------|-----|
 | One search command (`rg`, `grep`, `list_dir`, including `$HOME` / two dirs) | Parent |
 | One command piped into grep (`ss \| grep 11434`) | Parent |
+| Agent-home plus general pack (`harness-rg`) | Parent (`prefer-helper-scripts`) |
 | Existing helper script | Parent (`prefer-helper-scripts`) |
 | More than one command, or reusable multi-grep diagnostics | Prefer a helper script; spawn only if the work is still large |
 | Discovery loop (many rg/read/strings/jadx/Ghidra/REA in one dump or several trees) | Spawn. Parent compact is the cost. |
@@ -52,6 +53,7 @@ the parent “so the graph has context”.
 
 - Single search commands: `rg`, `grep`, `find`, `list_dir` (including `$HOME` / `~/repos` / two dirs / cwd), `git status`
 - One-shot pipes into grep (`ss | grep 11434` to verify a port opened)
+- Agent-home plus general pack in one command: `harness-rg`
 - Calling an existing helper; writing one when the sequence is more than a
   single command **and** looks useful later (`prefer-helper-scripts`)
 - Asking the user; landing approvals (commit / push / server)
@@ -135,6 +137,7 @@ multi-file implementation). It does not override a single search command.
 | Excuse | Reality |
 |--------|---------|
 | “I'll spawn a child to rg this dir” | Spawn tax + re-ingest exceeds one rg; parent runs the command |
+| “Hook denied one rg” | One rg/grep stays on the parent. Deny is compound search or too many distinct grep trees; `list_dir` does not count |
 | “Loop denied; I'll list_dir each tree here” | Serial parent walks fill the window; spawn |
 | “Faster to grep here” | Yes for one command; spawn when the next step is nested sub-searches |
 | “It's one jadx tree so I'll grep here” | Discovery loop fills the parent; spawn |

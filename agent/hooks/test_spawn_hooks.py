@@ -234,6 +234,110 @@ class PreferSpawnSearchTests(unittest.TestCase):
             session_id="loop1",
         )
         self.assertIn("SPAWN a child", result["reason"])
+        self.assertIn("One search command", result["reason"])
+
+    def test_list_dir_does_not_count_toward_streak(self) -> None:
+        trees = []
+        for i in range(6):
+            tree = Path(self._state.name) / f"ls{i}"
+            tree.mkdir()
+            trees.append(tree)
+        for tree in trees:
+            _allow(
+                "list_dir",
+                {"target_directory": str(tree)},
+                session_id="list-skip",
+            )
+        for tree in trees[:3]:
+            _allow(
+                "grep",
+                {"path": str(tree), "pattern": "x"},
+                session_id="list-skip",
+            )
+        _deny(
+            "grep",
+            {"path": str(trees[3]), "pattern": "x"},
+            session_id="list-skip",
+        )
+
+    def test_glob_does_not_count_toward_streak(self) -> None:
+        trees = []
+        for i in range(4):
+            tree = Path(self._state.name) / f"g{i}"
+            tree.mkdir()
+            trees.append(tree)
+        for tree in trees:
+            _allow(
+                "Glob",
+                {"glob": "*.md", "path": str(tree)},
+                session_id="glob-skip",
+            )
+        for tree in trees[:3]:
+            _allow(
+                "grep",
+                {"path": str(tree), "pattern": "x"},
+                session_id="glob-skip",
+            )
+        _deny(
+            "grep",
+            {"path": str(trees[3]), "pattern": "x"},
+            session_id="glob-skip",
+        )
+
+    def test_nonconsecutive_repeat_is_allowed(self) -> None:
+        trees = []
+        for i in range(4):
+            tree = Path(self._state.name) / f"rep{i}"
+            tree.mkdir()
+            trees.append(tree)
+        for tree in trees[:3]:
+            _allow(
+                "grep",
+                {"path": str(tree), "pattern": "x"},
+                session_id="repeat",
+            )
+        _allow(
+            "grep",
+            {"path": str(trees[0]), "pattern": "y"},
+            session_id="repeat",
+        )
+        _deny(
+            "grep",
+            {"path": str(trees[3]), "pattern": "x"},
+            session_id="repeat",
+        )
+
+    def test_regex_alternation_dir_is_allowed(self) -> None:
+        _allow(
+            "run_terminal_command",
+            {"command": f"rg 'foo|bar' {HOOKS}"},
+        )
+
+    def test_two_named_file_rgs_with_alternation_are_allowed(self) -> None:
+        path = Path(__file__).resolve()
+        _allow(
+            "run_terminal_command",
+            {"command": f"rg 'a|b' {path}; rg 'c|d' {path}"},
+        )
+
+    def test_unset_max_allows_six_unique_trees(self) -> None:
+        os.environ.pop("SUBAGENTS_FIRST_PARENT_SEARCH_MAX", None)
+        trees = []
+        for i in range(7):
+            tree = Path(self._state.name) / f"d{i}"
+            tree.mkdir()
+            trees.append(tree)
+        for tree in trees[:6]:
+            _allow(
+                "grep",
+                {"path": str(tree), "pattern": "x"},
+                session_id="max6",
+            )
+        _deny(
+            "grep",
+            {"path": str(trees[6]), "pattern": "x"},
+            session_id="max6",
+        )
 
     def test_named_file_does_not_count_toward_streak(self) -> None:
         path = Path(__file__).resolve()

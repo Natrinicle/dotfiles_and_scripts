@@ -31,7 +31,7 @@ out of exports via `${HOME}` / `{...}` placeholders.
 │   ├── bashrc
 │   ├── bash_aliases
 │   └── bash_aliases.d/
-├── bin/                           # PATH commands (+ voice-recorder, unpack-artifact, rperks, find-patch-queue, gpg-git-commit, adf-ocr, screenshot-window, ephemeral-display, signal-backup-v2)
+├── bin/                           # PATH commands (+ voice-recorder, unpack-artifact, rperks, find-patch-queue, gpg-git-commit, harness-rg, adf-ocr, screenshot-window, ephemeral-display, signal-backup-v2)
 ├── lib/                           # Off-PATH helpers (adf-ocr.py → ~/.local/lib)
 ├── share/                         # Optional unit files / non-PATH assets
 ├── agent/                         # Shared Claude + Grok pack
@@ -96,6 +96,7 @@ out of exports via `${HOME}` / `{...}` placeholders.
 | `morning-data-gather` | Batch morning triage (PRs/tickets/IM; calendar if configured) |
 | `speakr-api` / `speakr-poll` / `speakr-notes-append` | Speakr recording API helpers |
 | `slack-auth-check` | Messaging auth preflight |
+| `harness-rg` | One `rg` across `{AGENT_HOME}` (`~/.claude`), `~/.grok`, and the general pack. `--self-test` is offline. Rule `prefer-helper-scripts`. |
 | `docker-service-check.sh` | Docker service health check |
 | `unpack-artifact` | Classify APK/XAPK/IPA/ELF/firmware and print likely protocol sources |
 | `screenshot-window` | Capture one KWin window by UUID/title without activating it (`/tmp/agent-screenshots`) |
@@ -176,7 +177,7 @@ is the commit; later sessions query the palace first),
 (file necessary pieces to MemPalace before parent compact so later lookup
 has full drawers; the compact summary is not filing; PostCompact mines
 `compaction/INDEX.md` as a pointer only),
-`subagents-first` (spawn large work and nested discovery loops; parent runs one search command, including `$HOME` / two dirs, or one command piped into grep; hook `prefer-spawn-search` denies compound search or a fourth distinct tree in 10 minutes; after a deny, spawn — serial tree-hops fill the window; every spawn uses `model-router`; dump-harvest is T2 effort high, not xhigh/Fable, not Haiku; Ollama overload may fall back to T1; reusable multi-grep diagnostics → helper script; several independent units → `agent-graphs`),
+`subagents-first` (spawn large work and nested discovery loops; parent runs one search command, including `$HOME` / two dirs, or one command piped into grep; hook `prefer-spawn-search` denies compound search or too many distinct grep/rg/find trees in 10 minutes (default 6); `list_dir` / Glob and same-tree repeats do not count; after a deny, spawn — serial tree-hops fill the window; agent-home plus general pack → `harness-rg`; every spawn uses `model-router`; dump-harvest is T2 effort high, not xhigh/Fable, not Haiku; Ollama overload may fall back to T1; reusable multi-grep diagnostics → helper script; several independent units → `agent-graphs`),
 `expected-value` (take an expensive action only with an edge; ledger is USD, tokens, wall-clock, context-window, and parent compaction; spawn value is parent context saved vs re-ingest),
 `agent-graphs` (shape of multi-agent work: splitter, isolated workers, code nodes, blast-radius gate; inner retry is `loop-until-green`),
 `cups-custom-backend` (KDE Printers list is configured dests; last-seen discovery; `retry-job` holds jobs while the printer is off), etc.
