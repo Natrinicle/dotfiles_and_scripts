@@ -1,0 +1,79 @@
+---
+name: vendor-skill-catalogs
+description: Use when looking up vendor GitHub agent-skill catalogs (Anthropic, Vercel, Hugging Face, OpenAI, NVIDIA, Cloudflare, Microsoft, AWS CAO), loading a palace-backed catalog skill, or creating/editing .xlsx/.xlsm/.csv via Anthropic xlsx and recalc.py.
+---
+
+# Vendor skill catalogs
+
+Dispatcher only. Catalog indexes and runnable skill bodies live in MemPalace. Scripts stay on disk at the clone.
+
+**REQUIRED:** `mempalace_kg_query` the entity, then `mempalace_search` the unique phrase (wing `personal`, room `vendor-skills`). Follow the drawer verbatim.
+
+## Load
+
+1. Map the task to a catalog row.
+2. `mempalace_kg_query` the entity (no `as_of`).
+3. `mempalace_search` the unique phrase. Use the drawer. Stop.
+4. Run scripts from KG `reach` (cwd that directory; `python scripts/…` is relative to it).
+5. Empty search: widen once (drop room). xlsx disk fallback only: `${HOME}/repos/external/anthropics-skills/skills/xlsx/SKILL.md`.
+
+## Catalogs
+
+| Task | Entity | Unique phrase |
+|------|--------|---------------|
+| Any vendor catalog / roundup | vendor-agent-skill-catalogs | `vendor skill catalogs anthropics vercel huggingface openai NVIDIA cloudflare microsoft awslabs 2026-11-29` |
+| Spreadsheet `.xlsx` `.xlsm` `.csv` `.tsv` | anthropics/xlsx | `anthropics skills xlsx spreadsheet 2026-11-29` |
+| Anthropic document skills list | anthropics/skills | `anthropics skills catalog index 19 skills xlsx 2026-11-29` |
+| Anthropic Cowork plugins | anthropics/knowledge-work-plugins | `anthropics knowledge-work-plugins Cowork catalog index 2026-11-29` |
+| Vercel React / deploy skills | vercel-labs/agent-skills | `vercel-labs agent-skills catalog index react-best-practices 2026-11-29` |
+| Hugging Face / SageMaker / Gradio | huggingface/skills | `huggingface skills catalog index SageMaker Gradio TRL 2026-11-29` |
+| OpenAI Codex plugins | openai/plugins | `openai plugins catalog index 62 Codex 2026-11-29` |
+| NVIDIA CUDA product skills | NVIDIA/skills | `NVIDIA skills catalog index 501 product cuda-python 2026-11-29` |
+| Cloudflare Workers / Wrangler | cloudflare/skills | `cloudflare skills catalog index 24 Workers Wrangler 2026-11-29` |
+| Microsoft Azure / Foundry / AKS | microsoft/skills | `microsoft skills catalog index Azure Foundry AKS 2026-11-29` |
+| AWS tmux multi-CLI orchestrator | awslabs/cli-agent-orchestrator | `awslabs cli-agent-orchestrator cao catalog index 2026-11-29` |
+
+Grok already bundles docx, pdf, pptx. xlsx is the host gap: full palace drawer plus clone scripts.
+
+## Inbound animation / craft skills (woodxbt roundup, packed 2026-11-29)
+
+Packed unique skills are invoked host skills. Palace drawers are provenance. Do not dual-load.
+
+| Task | Invoke | Palace unique phrase | Clone / scripts |
+|------|--------|----------------------|-----------------|
+| Papercraft 3D paper reconstruction (not printable 2D fold-out) | `papercraft` | `papercraft three.js paper reconstruction skill 2026-11-29` | `${HOME}/repos/external/papercraft` MIT |
+| 32-style canvas doodle video | `anidoodle` | `anidoodle 32-style canvas doodle engine skill 2026-11-29` | `${HOME}/repos/external/anidoodle` Apache-2.0 |
+| Nine-pass anti-slop on an existing UI | `unslop` | `unslop anti-AI UI craft nine-pass skill 2026-11-29` | `${HOME}/repos/external/unslop` CC-BY-4.0 |
+
+Palace-only (do not invoke as host skills):
+
+| Task | Palace unique phrase |
+|------|----------------------|
+| HyperFrames HTML-to-video (telemetry + Pro reverse) | `hyperframes telemetry Pro reverse skip pack 2026-11-30` |
+| Hallmark anti-slop until Together AI is local-only | `hallmark Together AI skip pack 2026-11-30` |
+| Packed-skill LGPL policy | `woodxbt packed papercraft anidoodle unslop LGPL 2026-11-30` |
+
+The 15-repo dump index stays `woodxbt-fable-roundup`.
+
+Daily overlap hosts stay on disk: `fold-out-coloring-page`, `code-drawn-media`, `motion-canvas`, `frontend-design`. There is no `artifacts/` directory on this host; inbound dumps stay behind this dispatcher. HyperFrames clone `.agents` / `.claude` trees are in grok `[skills] ignore`.
+
+## xlsx run
+
+```bash
+cd "${HOME}/repos/external/anthropics-skills/skills/xlsx"
+python scripts/recalc.py output.xlsx
+```
+
+Import `openpyxl`, `pandas`, and `markitdown` first. Install only if an import fails.
+
+## File a new catalog skill
+
+Index drawer (name + one-line) per repo. Full `SKILL.md` drawer only for a skill this host will run. Clone scripts under `${HOME}/repos/external/<repo>`. Cherry-pick into `general_pack` like THIRD-PARTY inbound. Palace `add_drawer` is the commit.
+
+## Do not
+
+- Copy catalog dumps into `{AGENT_HOME}/skills` or invent `{HOME}/repos/{skill}-toolkit`
+- Mine NVIDIA's 501 `SKILL.md` files or open-design's 566-file dump
+- Dual-load a palace body as the live skill when a packed `SKILL.md` exists
+- Pack Remotion (non-OSI), GPL-3.0 (ComfyUI, mcp-for-blender), HyperFrames Pro reverse, or Hallmark until Together AI is proven local-only
+- Put the nine vendor *catalog dumps* or the woodxbt 15-repo dump in the packed-skill table above; those indexes stay `vendor-skill-catalogs` / `woodxbt-fable-roundup`

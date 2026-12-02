@@ -169,6 +169,80 @@ original pack prose that points at `npm init @motion-canvas@latest` and
 that clone. Do **not** copy `packages/ffmpeg` (`@motion-canvas/ffmpeg`,
 GPLv3) into a toolkit.
 
+## Anthropic skills (Apache-2.0) — clone, palace body
+
+- Upstream: https://github.com/anthropics/skills
+- Snapshot: `e4bb5d960d87126ff3b3a8af1a104b7db67560ba` (2026-11-16)
+- License: Apache License 2.0 (`skills/xlsx/LICENSE.txt` in the clone)
+- Clone: `{HOME}/repos/external/anthropics-skills` (read-only mirror)
+
+Packed skill: `vendor-skill-catalogs` (dispatcher only). The xlsx
+`SKILL.md` body lives in MemPalace (unique phrase
+`anthropics skills xlsx spreadsheet 2026-11-29`). Recalc and LibreOffice
+helpers stay in the clone (`skills/xlsx/scripts/`). Do not copy `xlsx`
+into `agent/skills`.
+
+Nine vendor catalog indexes from the 2026-11-29 roundup are palace
+drawers (room `vendor-skills`), not packed skills.
+
+## papercraft (MIT)
+
+- Upstream: https://github.com/xikhar/papercraft
+- Snapshot: `30e9aaff8aa244e2237f3ea8921952dcd2e8cda8` (2026-11-28, v0.7.0)
+- Copyright: Copyright (c) 2026 Shikhar
+- License: MIT (copy in `agent/skills/papercraft/LICENSE`)
+
+Packed skill: `papercraft` (pack-adapted `SKILL.md` plus `references/`
+and `scripts/`). Gallery stills and the three.js kit stay in the
+read-only clone `{HOME}/repos/external/papercraft`. Distinct from
+`fold-out-coloring-page` (printable 2D fold-outs).
+
+## anidoodle (Apache-2.0)
+
+- Upstream: https://github.com/alexgreensh/anidoodle
+- Snapshot: `4ae27d2c281fcfd01bce87ab13dc5ad4df81a795` (2026-11-05)
+- Copyright: Copyright 2026 Alex Greenshpun
+- License: Apache License 2.0 (copy in `agent/skills/anidoodle/LICENSE`)
+- NOTICE: copy in `agent/skills/anidoodle/NOTICE` (this section is the
+  pack NOTICE-equivalent as well)
+
+Packed skill: `anidoodle` (pack-adapted `SKILL.md` plus `references/`).
+Gallery sheet `assets/styles.jpg` stays in the clone / GitHub URL.
+The canvas engine stays in
+`{HOME}/repos/external/anidoodle/skills/anidoodle/engine/`. Ask before
+`soundfetch.mjs` (optional VCSL sound pack). Distinct from
+`code-drawn-media`.
+
+## unslop (CC-BY-4.0)
+
+- Upstream: https://github.com/heydamir/unslop
+- Snapshot: `620163eedb3529d9cd23a3994ed8d287d06f760d` (2026-11-15)
+- Copyright / author: Damir Sokolovsky (@heydamir)
+- License: Creative Commons Attribution 4.0 International (copy in
+  `agent/skills/unslop/LICENSE`)
+
+Packed skill: `unslop` (pack-adapted `SKILL.md` plus `references/` and
+`scripts/`). The large `beacon-engraving.webp` reference stays in the
+clone. Credit required; story videos carry `unslop by @heydamir`.
+Distinct from `frontend-design` (new-UI identity). Clone:
+`{HOME}/repos/external/unslop`.
+
+## Not packed (license, telemetry, or dump)
+
+- HyperFrames (`heygen-com/hyperframes`, Apache-2.0) — palace-only.
+  Usage beacon `npx hyperframes events --skill=hyperframes` unless the
+  user says no; reverse-any-video is HyperFrames Pro. Clone stays under
+  `{HOME}/repos/external/hyperframes`; do not invoke those skill dirs.
+- Hallmark (`Nutlope/hallmark`, MIT) — palace-only until Together AI
+  (`TOGETHER_API_KEY`) is proven local-only.
+- Remotion License (`remotion-dev/remotion`) — source-available, not OSI.
+- GPL-3.0: ComfyUI, mcp-for-blender. Skip so this pack stays LGPL-shaped
+  (Apache-2.0 inbound already present; treat outbound as LGPLv3-compatible).
+- open-design 566-file `SKILL.md` dump — skip like NVIDIA's 501.
+- Libraries already present or not skills: three.js, lottie-web, rembg
+  (flipper-ir-library pins birefnet-general), Real-ESRGAN, Excalidraw app,
+  mg-styles-15 (no `SKILL.md`).
+
 ## Routing
 
 Do not keep a second copy of these skills in an “external pack” or

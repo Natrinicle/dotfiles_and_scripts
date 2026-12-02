@@ -66,6 +66,11 @@ names it. Do not `mempalace sync` in a way that prunes those drawers.
 | Decision models / System One (Jev Nimble Kev) | palace `Jev Nimble Kev System One gemma4` |
 | Model routing / cost audits | `{MEMORY_ROOT}/model-routing-table.md` |
 | Dump harvest spawn / Ollama overload T1 | palace `subagents-first dump-harvest T2 high model-router Ollama overload T1 2026-11-09` / `prefer-spawn-search deny nested discovery loop parent one search 2026-11-22` / `prefer-spawn-search unique grep trees list_dir skip short deny 2026-12-02` / `grok T1 4.5 low T2 4.7 high parent 4.6 xhigh 2026-11-24`; rules `subagents-first` + `model-routing`; skill `model-router` |
+| Vendor GitHub skill catalogs / palace-backed xlsx | skill `vendor-skill-catalogs`; palace `vendor skill catalogs anthropics vercel huggingface openai NVIDIA cloudflare microsoft awslabs 2026-11-29` / `anthropics skills xlsx spreadsheet 2026-11-29` |
+| Woodxbt Fable animation GitHub roundup | palace `woodxbt Fable animation 15 repos anidoodle papercraft hyperframes 2026-11-28` |
+| Packed papercraft / anidoodle / unslop (provenance) | palace `papercraft three.js paper reconstruction skill 2026-11-29` / `anidoodle 32-style canvas doodle engine skill 2026-11-29` / `unslop anti-AI UI craft nine-pass skill 2026-11-29`; invoke the host skills, do not dual-load |
+| Hallmark / HyperFrames skip (palace-only) | palace `hallmark Together AI skip pack 2026-11-30` / `hyperframes telemetry Pro reverse skip pack 2026-11-30` |
+| Woodxbt packed-skill LGPL policy | palace `woodxbt packed papercraft anidoodle unslop LGPL 2026-11-30` |
 | Packaging a toolkit | `toolkit-homes.md`; classify first; rule `toolkit-residual-identity` (host denylist, never pack real names) |
 | Reverse Engineer Anything / `rea-agents` / REA MCP | `{MEMORY_ROOT}/reverse-engineer-anything-2026-10-16.md` |
 | Python CLI / PyPI app installs | rule `prefer-pipx`; palace `pip tools prefer pipx not apt python3-pwntools 2026-11-20` |

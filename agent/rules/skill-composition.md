@@ -130,7 +130,20 @@ unrelated media or artifact kinds.
     cuts after it works stay on host **footprint-trimmer** (not in this
     pack). Do not grow those skills to cover test-gated dead-code deletion.
     Do not edit tests to make a cut pass.
-23. **Signal Android backup-v2 / AEP / SignalBackups** → **signal-backup-v2**.
+23. **Vendor GitHub skill catalogs / palace-backed xlsx** →
+    **vendor-skill-catalogs**. Catalog indexes and runnable bodies live in
+    MemPalace (room `vendor-skills`). Scripts stay on the clone under
+    `${HOME}/repos/external/<repo>`. Cherry-pick into `general_pack` like
+    other THIRD-PARTY inbound. Bundled docx/pdf/pptx stay those skills.
+24. **Papercraft vs fold-out vs anidoodle vs code-drawn-media vs unslop vs
+    frontend-design.** Printable 2D coloring sheets →
+    `fold-out-coloring-page`. Folded-paper 3D reconstruction → `papercraft`.
+    32-style doodle videos → `anidoodle`. Generic canvas/ffmpeg clips →
+    `code-drawn-media`. New UI identity → `frontend-design`. Nine-pass
+    anti-slop on an existing surface → `unslop`. Catalog dumps stay in
+    `vendor-skill-catalogs` / palace; do not dual-load palace and disk
+    copies of the same SKILL.md.
+25. **Signal Android backup-v2 / AEP / SignalBackups** → **signal-backup-v2**.
     PATH `signal-backup-v2`. v1 single `.backup` SQLCipher stays on
     signalbackup-tools. Signal APK unpack stays on
     reverse-engineering-protocols. Do not grow leftover-account-sessions

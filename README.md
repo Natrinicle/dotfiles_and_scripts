@@ -186,7 +186,7 @@ Optional **MemPalace multi-RW hub** (Qdrant compose, systemd HTTP hub, write
 daemon, Claude/Grok client snippets): `examples/mempalace-multi-rw/`. Copy
 those units yourself; `install.sh` does not enable them.
 
-**Skills** (150) include packaging (`package-toolkit` classifies generic pack
+**Skills** (154) include packaging (`package-toolkit` classifies generic pack
 vs repo-specific product work, then resolves `general_pack` from host
 `toolkit-homes.yaml`; example under
 `package-toolkit/references/toolkit-homes.example.yaml`), scanners, PII detection, MemPalace
@@ -233,6 +233,10 @@ stay on `thread-screenshots-*`),
 `ai-security-rules` (slopsquatting, secrets, prompt injection),
 `license-provenance` (SPDX / copy-risk checklist),
 `claim-source-check` (cheap checker: claim + source only; vault supported pages),
+`vendor-skill-catalogs` (dispatcher: palace catalog indexes; Anthropic xlsx body in palace, scripts in `{HOME}/repos/external/anthropics-skills`; xlsx is not a packed host skill),
+`papercraft` (three.js paper reconstruction; MIT inbound; printable 2D fold-outs stay on `fold-out-coloring-page`),
+`anidoodle` (32-style canvas doodle engine; Apache-2.0 inbound; engine stays in the clone),
+`unslop` (nine-pass anti-slop on an existing UI; CC-BY-4.0 inbound, credit required),
 `leftover-account-sessions` (own-device ADB privacy audit: IME, appops, XPL-EX overlay, KDE Connect trusted names),
 `formbook` (markdown-first court-filing templates; Typst/formbook analysis),
 `signal-backup-v2` (own-device Signal Android backup-v2: AEP decrypt of snapshot `main`/`metadata`/`files` list; one attachment later; PATH `signal-backup-v2`),
