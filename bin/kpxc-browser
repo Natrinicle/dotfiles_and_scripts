@@ -39,8 +39,11 @@ import json
 import os
 import re
 import socket
+import stat
+import struct
 import sys
 import time
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -60,8 +63,7 @@ SOCKET_CANDIDATES = [
     / "app"
     / "org.keepassxc.KeePassXC"
     / "org.keepassxc.KeePassXC.BrowserServer",
-    Path("/tmp") / "org.keepassxc.KeePassXC.BrowserServer",
-]
+]  # no /tmp fallback: another local user could plant a socket there
 CHROME_PROFILE = "superpowers-chrome-2"
 CHROME_PROFILES = Path.home() / ".cache" / "superpowers" / "browser-profiles"
 
@@ -122,10 +124,24 @@ class Session:
                 "Settings > Browser Integration",
                 5,
             )
+        st = os.stat(path)  # follows the runtime-dir symlink to the real socket
+        if not stat.S_ISSOCK(st.st_mode) or st.st_uid != os.getuid():
+            raise KpxcError(
+                f"refusing {path}: not a socket owned by uid {os.getuid()}", 5
+            )
         self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         self.sock.settimeout(timeout)
         try:
             self.sock.connect(str(path))
+            _pid, peer_uid, _gid = struct.unpack(
+                "3i",
+                self.sock.getsockopt(
+                    socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize("3i")
+                ),
+            )
+            if peer_uid != os.getuid():
+                self.sock.close()
+                raise KpxcError(f"refusing socket peer uid {peer_uid}", 5)
         except OSError as e:
             raise KpxcError(
                 f"cannot connect to KeePassXC socket: {e.strerror}", 5
@@ -379,35 +395,100 @@ def cmd_logins(args) -> int:
 
 
 # -- CDP ---------------------------------------------------------------------
-def discover_cdp_port() -> int:
-    meta = CHROME_PROFILES / f"{CHROME_PROFILE}.meta.json"
-    try:
-        port = int(json.loads(meta.read_text())["port"])
-        if port:
-            return port
-    except (OSError, ValueError, KeyError, TypeError):
-        pass
-    try:
-        return int(
-            (CHROME_PROFILES / CHROME_PROFILE / "DevToolsActivePort")
-            .read_text()
-            .split()[0]
-        )
-    except (OSError, ValueError, IndexError):
-        pass
+def _own_profile_ports() -> set[int]:
+    """Debug ports of Chrome processes owned by this uid that run CHROME_PROFILE."""
+    ports: set[int] = set()
+    uid = os.getuid()
     for p in Path("/proc").iterdir():
         if not p.name.isdigit():
             continue
         try:
-            argv = (p / "cmdline").read_bytes().split(b"\0")
+            if p.stat().st_uid != uid:
+                continue
+            # Chrome may rewrite its title into one space-joined string, so
+            # search the whole cmdline instead of matching per-argv element.
+            cmd = (p / "cmdline").read_bytes().replace(b"\0", b" ")
         except OSError:
             continue
-        if any(CHROME_PROFILE.encode() in x for x in argv):
-            for x in argv:
-                m = re.match(rb"--remote-debugging-port=(\d+)", x)
-                if m and int(m.group(1)):
-                    return int(m.group(1))
-    raise KpxcError(f"cannot discover CDP port for {CHROME_PROFILE}", 9)
+        if (b"/" + CHROME_PROFILE.encode()) in cmd:
+            for m in re.finditer(rb"--remote-debugging-port=(\d+)", cmd):
+                if int(m.group(1)):
+                    ports.add(int(m.group(1)))
+    return ports
+
+
+def discover_cdp_port() -> int:
+    """Port of the agent Chrome. Hint files are trusted only when a Chrome process
+    owned by this uid is actually running the profile on that port."""
+    live = _own_profile_ports()
+    if not live:
+        raise KpxcError(f"no running Chrome owned by this user for {CHROME_PROFILE}", 9)
+    meta = CHROME_PROFILES / f"{CHROME_PROFILE}.meta.json"
+    try:
+        port = int(json.loads(meta.read_text())["port"])
+        if port in live:
+            return port
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    try:
+        port = int(
+            (CHROME_PROFILES / CHROME_PROFILE / "DevToolsActivePort")
+            .read_text()
+            .split()[0]
+        )
+        if port in live:
+            return port
+    except (OSError, ValueError, IndexError):
+        pass
+    if len(live) == 1:
+        return next(iter(live))
+    raise KpxcError(
+        f"several Chrome debug ports for {CHROME_PROFILE}: {sorted(live)}", 9
+    )
+
+
+def origin_of(url: str) -> tuple[str, str, int | None]:
+    u = urllib.parse.urlsplit(url)
+    host = (u.hostname or "").lower().rstrip(".")
+    try:
+        port = u.port or {"https": 443, "http": 80}.get(u.scheme)
+    except ValueError:
+        port = None
+    return (u.scheme.lower(), host, port)
+
+
+def find_tab(port: int, login_url: str, tab_match: str) -> tuple[dict, str]:
+    """Exactly one page tab whose origin equals login_url's origin (tab_match may
+    only narrow that set). Returns (tab, expected location.origin string)."""
+    want = origin_of(login_url)
+    if not want[0] or not want[1]:
+        raise KpxcError(f"login URL has no scheme/host: {login_url}", 2)
+    with urllib.request.urlopen(f"http://127.0.0.1:{port}/json/list", timeout=10) as r:
+        tabs = json.loads(r.read())
+    hits = [
+        t
+        for t in tabs
+        if t.get("type") == "page"
+        and origin_of(t.get("url", "")) == want
+        and tab_match in t.get("url", "")
+    ]
+    if not hits:
+        raise KpxcError(
+            f"no tab on origin {want[0]}://{want[1]} matching '{tab_match}' (CDP port {port})",
+            9,
+        )
+    if len(hits) > 1:
+        raise KpxcError(
+            f"{len(hits)} tabs on that origin; close extras or narrow --tab-match", 9
+        )
+    ws = hits[0].get("webSocketDebuggerUrl", "")
+    if not ws.startswith(f"ws://127.0.0.1:{port}/"):
+        raise KpxcError(
+            "refusing DevTools websocket that is not 127.0.0.1 on the same port", 9
+        )
+    default = {"https": 443, "http": 80}.get(want[0])
+    expected = f"{want[0]}://{want[1]}" + ("" if want[2] == default else f":{want[2]}")
+    return hits[0], expected
 
 
 class Cdp:
@@ -435,7 +516,8 @@ class Cdp:
             self.ws.close()
 
 
-FILL_FN = """function(user, pass, userSel, passSel, submitSel) {
+FILL_FN = """function(expectedOrigin, user, pass, userSel, passSel, submitSel) {
+  if (location.origin !== expectedOrigin) return 'badorigin';
   const setVal = (el, v) => {
     const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype
                                                     : HTMLInputElement.prototype;
@@ -461,6 +543,7 @@ FILL_FN = """function(user, pass, userSel, passSel, submitSel) {
 
 def cdp_fill(
     port: int,
+    login_url: str,
     tab_match: str,
     user: str,
     pw: str,
@@ -468,16 +551,7 @@ def cdp_fill(
     pass_sel: str,
     submit_sel: str | None,
 ) -> str:
-    with urllib.request.urlopen(f"http://127.0.0.1:{port}/json/list", timeout=10) as r:
-        tabs = json.loads(r.read())
-    tab = next(
-        (t for t in tabs if t.get("type") == "page" and tab_match in t.get("url", "")),
-        None,
-    )
-    if not tab:
-        raise KpxcError(
-            f"no tab whose URL contains '{tab_match}' on CDP port {port}", 9
-        )
+    tab, expected = find_tab(port, login_url, tab_match)
     c = Cdp(tab["webSocketDebuggerUrl"])
     try:
         doc = c.send(
@@ -491,7 +565,7 @@ def cdp_fill(
                 "functionDeclaration": FILL_FN,
                 "arguments": [
                     {"value": v}
-                    for v in (user, pw, user_sel, pass_sel, submit_sel or "")
+                    for v in (expected, user, pw, user_sel, pass_sel, submit_sel or "")
                 ],
                 "returnByValue": True,
             },
@@ -503,7 +577,8 @@ def cdp_fill(
         c.close()
 
 
-FOCUS_FN = """function(sel, submitSel) {
+FOCUS_FN = """function(expectedOrigin, sel, submitSel) {
+  if (location.origin !== expectedOrigin) return 'badorigin';
   const el = document.querySelector(sel);
   if (!el) return 'nootp';
   if (submitSel && !document.querySelector(submitSel)) return 'nosubmit';
@@ -512,7 +587,8 @@ FOCUS_FN = """function(sel, submitSel) {
   return 'focused';
 }"""
 
-CLICK_FN = """function(sel) {
+CLICK_FN = """function(expectedOrigin, sel) {
+  if (location.origin !== expectedOrigin) return 'badorigin';
   const b = document.querySelector(sel);
   if (!b) return 'nosubmit';
   b.click();
@@ -537,24 +613,20 @@ def page_call(c: Cdp, fn: str, *args: str) -> str:
 
 
 def cdp_type_otp(
-    port: int, tab_match: str, code: str, otp_sel: str, submit_sel: str | None
+    port: int,
+    login_url: str,
+    tab_match: str,
+    code: str,
+    otp_sel: str,
+    submit_sel: str | None,
 ) -> str:
     """Focus the first OTP input and type the code one character at a time with
     Input.insertText, so split per-digit inputs (focus auto-advances) and single
     fields both work. The code stays in-process."""
-    with urllib.request.urlopen(f"http://127.0.0.1:{port}/json/list", timeout=10) as r:
-        tabs = json.loads(r.read())
-    tab = next(
-        (t for t in tabs if t.get("type") == "page" and tab_match in t.get("url", "")),
-        None,
-    )
-    if not tab:
-        raise KpxcError(
-            f"no tab whose URL contains '{tab_match}' on CDP port {port}", 9
-        )
+    tab, expected = find_tab(port, login_url, tab_match)
     c = Cdp(tab["webSocketDebuggerUrl"])
     try:
-        state = page_call(c, FOCUS_FN, otp_sel, submit_sel or "")
+        state = page_call(c, FOCUS_FN, expected, otp_sel, submit_sel or "")
         if state != "focused":
             return state
         for ch in code:
@@ -562,7 +634,7 @@ def cdp_type_otp(
             time.sleep(0.05)
         if submit_sel:
             time.sleep(0.2)
-            return page_call(c, CLICK_FN, submit_sel)
+            return page_call(c, CLICK_FN, expected, submit_sel)
         return "filled"
     finally:
         c.close()
@@ -605,8 +677,13 @@ def cmd_fill_otp(args) -> int:
     finally:
         s.close()
     entries = None  # drop other entries' secrets
-    result = cdp_type_otp(port, args.tab_match, code, args.otp_sel, args.submit_sel)
+    result = cdp_type_otp(
+        port, args.url, args.tab_match, code, args.otp_sel, args.submit_sel
+    )
     code = ""
+    if result == "badorigin":
+        print("fill-otp refused: tab origin changed before typing", file=sys.stderr)
+        return 9
     if result in ("nootp", "nosubmit"):
         print(f"fill-otp failed: selector not found ({result})", file=sys.stderr)
         return 1
@@ -650,9 +727,19 @@ def cmd_fill(args) -> int:
     user, pw = str(e.get("login") or ""), str(e.get("password") or "")
     entries = None  # drop other entries' secrets
     result = cdp_fill(
-        port, args.tab_match, user, pw, args.user_sel, args.pass_sel, args.submit_sel
+        port,
+        args.url,
+        args.tab_match,
+        user,
+        pw,
+        args.user_sel,
+        args.pass_sel,
+        args.submit_sel,
     )
     pw = ""
+    if result == "badorigin":
+        print("fill refused: tab origin changed before filling", file=sys.stderr)
+        return 9
     if result in ("nouser", "nopass", "nosubmit"):
         print(f"fill failed: selector not found ({result})", file=sys.stderr)
         return 1
