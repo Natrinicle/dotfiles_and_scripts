@@ -31,15 +31,15 @@ out of exports via `${HOME}` / `{...}` placeholders.
 │   ├── bashrc
 │   ├── bash_aliases
 │   └── bash_aliases.d/
-├── bin/                           # PATH commands (+ voice-recorder, unpack-artifact, rperks, find-patch-queue, gpg-git-commit, harness-rg, zulip-fetch, adf-ocr, screenshot-window, ephemeral-display, signal-backup-v2)
+├── bin/                           # PATH commands (+ voice-recorder, unpack-artifact, rperks, find-patch-queue, gpg-git-commit, harness-rg, zulip-fetch, adf-ocr, screenshot-window, ephemeral-display, signal-backup-v2, kpxc-browser, kpxc-clip)
 ├── lib/                           # Off-PATH helpers (adf-ocr.py → ~/.local/lib)
 ├── share/                         # Optional unit files / non-PATH assets
 ├── agent/                         # Shared Claude + Grok pack
-│   ├── rules/                     # 50 rules → ~/.claude/rules + ~/.grok/rules
+│   ├── rules/                     # 52 rules → ~/.claude/rules + ~/.grok/rules
 │   ├── skills/                    # 154 skills → ~/.claude/skills + ~/.grok/skills
 │   ├── agents/                    # 10 EGM personas → ~/.claude/agents + ~/.grok/agents
 │   ├── resources/                 # shared checklists + EGM docs → ~/.claude/resources
-│   ├── hooks/                     # spawn-subagent-local-pin.py, retarget-grok-plugin-symlinks.py, prefer-spawn-search.py, mempalace-postcompact-index.py, control-plane-exposure.py (register in settings.json)
+│   ├── hooks/                     # spawn-subagent-local-pin.py, retarget-grok-plugin-symlinks.py, prefer-spawn-search.py, mempalace-postcompact-index.py, control-plane-exposure.py, sync-from-claude.sh, inject-global-memory.sh (register in settings.json)
 │   ├── PATHS.md                   # {AGENT_HOME}, {MEMORY_ROOT}, bin helpers
 │   ├── THIRD-PARTY.md             # inbound MIT / Apache-2.0 notices
 │   └── examples/EXCLUDED.md

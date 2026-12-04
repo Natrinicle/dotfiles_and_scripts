@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+# kpxc-clip — copy a KeePassXC entry's password to the clipboard for an agent
+# to paste (Ctrl+V) into a login form, without the secret entering the agent's
+# transcript.
+#
+#   kpxc-clip TERM_OR_PATH [--timeout SEC] [--db FILE]
+#
+# - Prompts the user for the database master password with kdialog on their
+#   desktop session (the agent never sees it).
+# - TERM_OR_PATH: an entry path ("/Group/Entry") or a search term. A term that
+#   matches several entries prints the matching paths and exits 3.
+# - stdout: `entry=<path>` and `username=<username>` only (never the password).
+# - The password goes to the clipboard via `keepassxc-cli clip`, which clears it
+#   after --timeout seconds (default 45).
+#
+# Exit: 0 ok, 1 cancelled / bad master password, 2 usage, 3 ambiguous, 4 none.
+set -euo pipefail
+
+# Default: $KPXC_DB, else KeePassXC's LastActiveDatabase, else the only
+# *.kdbx under ~/Keepass.
+DB="${KPXC_DB:-}"
+if [[ -z "$DB" && -f "$HOME/.cache/keepassxc/keepassxc.ini" ]]; then
+	DB="$(sed -n 's/^LastActiveDatabase=//p' "$HOME/.cache/keepassxc/keepassxc.ini" | head -1)"
+fi
+if [[ -z "$DB" ]]; then
+	shopt -s nullglob
+	dbs=("$HOME"/Keepass/*.kdbx)
+	shopt -u nullglob
+	if ((${#dbs[@]} == 1)); then DB="${dbs[0]}"; fi
+fi
+TIMEOUT=45
+TERM_ARG=""
+while (($#)); do
+	case "$1" in
+	--timeout)
+		TIMEOUT="$2"
+		shift 2
+		;;
+	--db)
+		DB="$2"
+		shift 2
+		;;
+	-h | --help)
+		sed -n '2,17p' "$0"
+		exit 0
+		;;
+	*)
+		TERM_ARG="$1"
+		shift
+		;;
+	esac
+done
+if [[ -z "$TERM_ARG" ]]; then
+	echo "usage: kpxc-clip TERM_OR_PATH [--timeout SEC] [--db FILE]" >&2
+	exit 2
+fi
+[[ -n "$DB" && -f "$DB" ]] || {
+	echo "kpxc-clip: database not found (set KPXC_DB): ${DB:-none}" >&2
+	exit 2
+}
+
+# Same session-env discovery as gpg-git-commit.
+export DISPLAY="${DISPLAY:-:0}"
+export WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-wayland-0}"
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-unix:path=${XDG_RUNTIME_DIR}/bus}"
+
+PWFILE="$(mktemp -p "$XDG_RUNTIME_DIR" kpxc.XXXXXX)"
+chmod 600 "$PWFILE"
+trap 'shred -u "$PWFILE" 2>/dev/null || rm -f "$PWFILE"' EXIT
+
+if ! kdialog --title "KeePassXC (agent request)" \
+	--password "Master password for $(basename "$DB") — agent needs: $TERM_ARG" >"$PWFILE"; then
+	echo "kpxc-clip: cancelled" >&2
+	exit 1
+fi
+
+kp() { keepassxc-cli "$@" <"$PWFILE" 2>/dev/null; }
+
+if ! kp db-info -q "$DB" >/dev/null; then
+	echo "kpxc-clip: could not unlock $(basename "$DB") (wrong master password?)" >&2
+	exit 1
+fi
+
+# Resolve the entry path.
+if [[ "$TERM_ARG" == /* ]]; then
+	ENTRY="$TERM_ARG"
+else
+	mapfile -t hits < <(kp search -q "$DB" "$TERM_ARG" || true)
+	if ((${#hits[@]} == 0)); then
+		# search matches entry fields only; also match group/entry paths.
+		mapfile -t hits < <(kp ls -q -R -f "$DB" | grep -v '/$' | grep -iF -- "$TERM_ARG" || true)
+	fi
+	if ((${#hits[@]} == 0)); then
+		echo "kpxc-clip: no entry matches '$TERM_ARG' (or wrong master password)" >&2
+		exit 4
+	fi
+	if ((${#hits[@]} > 1)); then
+		echo "kpxc-clip: '$TERM_ARG' matches several entries; rerun with a path:" >&2
+		printf '  %s\n' "${hits[@]}" >&2
+		exit 3
+	fi
+	ENTRY="${hits[0]}"
+fi
+
+USERNAME="$(kp show -q -a username "$DB" "$ENTRY")" || {
+	echo "kpxc-clip: cannot read '$ENTRY' (wrong master password?)" >&2
+	exit 1
+}
+printf 'entry=%s\nusername=%s\n' "$ENTRY" "$USERNAME"
+
+# clip blocks until the timeout clears the clipboard; run it detached.
+nohup keepassxc-cli clip -q -a password "$DB" "$ENTRY" "$TIMEOUT" <"$PWFILE" >/dev/null 2>&1 &
+sleep 1
+echo "clipboard=password (clears in ${TIMEOUT}s)"

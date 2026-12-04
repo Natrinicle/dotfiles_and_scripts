@@ -65,6 +65,58 @@ Register once in host `settings.json` (do not also add under `~/.grok/hooks/`):
 }
 ```
 
+## sync-from-claude
+
+`SessionStart` (both harnesses; run with `--quiet --no-plugins`).
+
+Keeps `~/.grok` linked to the canonical `~/.claude` tree: `rules`, `commands`,
+`scripts`, `memory`, `agents` as directory links, `CLAUDE.md` as a file link,
+and each skill as a per-skill link. A skill created natively under
+`~/.grok/skills` is moved into `~/.claude/skills` and linked back; dangling
+skill links are pruned. The claude.ai `synced` skill bucket is skipped. A
+native (non-symlink) destination is never replaced; the script prints a
+conflict note instead. Links use a `relink` helper, not `ln -sfn`. Without
+`--no-plugins` it also calls `hooks/retarget-grok-plugin-symlinks.py`; that
+call is skipped with a note when the hook is not installed. Not shared on
+purpose: Grok model pins, `config.toml`, Grok-native hooks, plugin installs.
+
+Register (the script lives next to the other hooks after `install.sh --agent`):
+
+```json
+{
+  "hooks": [
+    {
+      "type": "command",
+      "command": "bash {AGENT_HOME}/hooks/sync-from-claude.sh --quiet --no-plugins",
+      "timeout": 30
+    }
+  ]
+}
+```
+
+## inject-global-memory
+
+`SessionStart`
+
+Grok injects the global `{MEMORY_ROOT}/MEMORY.md` index itself; Claude Code
+only auto-loads the per-project index. This hook prints the global index as
+SessionStart context. It exits silently when `GROK_HOOK_EVENT` is set (Grok
+also runs `settings.json` hooks), so Grok does not get the file twice.
+
+Register:
+
+```json
+{
+  "hooks": [
+    {
+      "type": "command",
+      "command": "bash {AGENT_HOME}/hooks/inject-global-memory.sh",
+      "timeout": 10
+    }
+  ]
+}
+```
+
 ## control-plane-exposure
 
 `PreToolUse` matcher:

@@ -1,0 +1,720 @@
+#!/usr/bin/env -S uv run --quiet --script
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["pynacl>=1.5", "websocket-client>=1.6"]
+# ///
+"""kpxc-browser: fetch logins from an unlocked KeePassXC over the
+KeePassXC-Browser protocol and fill them into a Chrome tab via CDP.
+
+Secrets (passwords, TOTP, association keys) never reach stdout, stderr,
+argv, or logs. Output is metadata only: titles, usernames, uuids, status.
+
+Subcommands:
+  associate [--name NAME]   new association (KeePassXC shows a dialog)
+  status                    associated yes/no, database hash present yes/no
+  logins URL                table of index / title / username / totp / uuid
+  fill URL --cdp-port PORT|auto --tab-match SUBSTR --user-sel CSS
+       --pass-sel CSS [--index N] [--submit-sel CSS]
+  fill-otp URL --cdp-port PORT|auto --tab-match SUBSTR [--otp-sel CSS]
+       [--index N] [--submit-sel CSS]
+                            type the entry's current TOTP (get-totp) into an
+                            OTP field; split per-digit inputs work (Input.insertText
+                            per character, focus auto-advances)
+
+Framing: the BrowserServer AF_UNIX socket speaks raw UTF-8 JSON (no length
+prefix). keepassxc-proxy adds/strips the 4-byte native-messaging prefix on
+its stdio side only.
+
+Exit: 0 ok, 1 error, 2 usage, 3 ambiguous (need --index), 4 no logins,
+5 socket missing, 6 database locked, 7 not associated, 8 denied/cancelled,
+9 tab not found.
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import contextlib
+import json
+import os
+import re
+import socket
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+import nacl.utils
+from nacl.exceptions import CryptoError
+from nacl.public import Box, PrivateKey, PublicKey
+
+CLIENT_NAME = "kpxc-browser"
+CONF_DIR = (
+    Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "kpxc-browser"
+)
+ASSOC_FILE = CONF_DIR / "association.json"
+RUNTIME = Path(os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}"))
+SOCKET_CANDIDATES = [
+    RUNTIME / "org.keepassxc.KeePassXC.BrowserServer",
+    RUNTIME
+    / "app"
+    / "org.keepassxc.KeePassXC"
+    / "org.keepassxc.KeePassXC.BrowserServer",
+    Path("/tmp") / "org.keepassxc.KeePassXC.BrowserServer",
+]
+CHROME_PROFILE = "superpowers-chrome-2"
+CHROME_PROFILES = Path.home() / ".cache" / "superpowers" / "browser-profiles"
+
+# keepassxc-browser error codes (BrowserShared / BrowserAction).
+ERR_DB_NOT_OPENED = 1
+ERR_ACTION_DENIED = 6
+ERR_ASSOCIATION_FAILED = 8
+ERR_ENCRYPTION_KEY_UNRECOGNIZED = 10
+ERR_NO_LOGINS = 15
+
+
+class KpxcError(Exception):
+    def __init__(self, msg: str, code: int = 1):
+        super().__init__(msg)
+        self.code = code
+
+
+def b64e(b: bytes) -> str:
+    return base64.b64encode(b).decode()
+
+
+def b64d(s: str) -> bytes:
+    return base64.b64decode(s)
+
+
+def incr_nonce(n: bytes) -> bytes:
+    """sodium_increment: little-endian +1."""
+    out = bytearray(n)
+    for i in range(len(out)):
+        out[i] = (out[i] + 1) & 0xFF
+        if out[i]:
+            break
+    return bytes(out)
+
+
+def map_error(resp: dict) -> KpxcError:
+    code = int(resp.get("errorCode") or 0)
+    text = str(resp.get("error") or "unknown error")
+    if code == ERR_DB_NOT_OPENED:
+        return KpxcError("database locked — unlock KeePassXC", 6)
+    if code == ERR_ACTION_DENIED:
+        return KpxcError("user denied or cancelled the KeePassXC request", 8)
+    if code in (ERR_ASSOCIATION_FAILED, ERR_ENCRYPTION_KEY_UNRECOGNIZED):
+        return KpxcError(f"not associated ({text}) — run: kpxc-browser associate", 7)
+    if code == ERR_NO_LOGINS:
+        return KpxcError("no logins found", 4)
+    return KpxcError(f"KeePassXC error {code}: {text}", 1)
+
+
+class Session:
+    """One encrypted session: change-public-keys, then boxed actions."""
+
+    def __init__(self, timeout: float = 15.0):
+        path = next((p for p in SOCKET_CANDIDATES if p.exists()), None)
+        if path is None:
+            raise KpxcError(
+                "KeePassXC browser socket missing — start KeePassXC and enable "
+                "Settings > Browser Integration",
+                5,
+            )
+        self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.sock.settimeout(timeout)
+        try:
+            self.sock.connect(str(path))
+        except OSError as e:
+            raise KpxcError(
+                f"cannot connect to KeePassXC socket: {e.strerror}", 5
+            ) from None
+        self.buf = ""
+        self.client_id = b64e(nacl.utils.random(24))
+        self.sk = PrivateKey.generate()
+        self.box: Box | None = None
+        self._change_public_keys()
+
+    # -- transport: raw JSON both ways -------------------------------------
+    def _send(self, obj: dict) -> None:
+        self.sock.sendall(json.dumps(obj).encode())
+
+    def _recv(self, timeout: float) -> dict:
+        dec = json.JSONDecoder()
+        deadline = time.monotonic() + timeout
+        while True:
+            s = self.buf.lstrip()
+            if s:
+                try:
+                    obj, end = dec.raw_decode(s)
+                    self.buf = s[end:]
+                    return obj
+                except json.JSONDecodeError:
+                    pass
+            left = deadline - time.monotonic()
+            if left <= 0:
+                raise KpxcError("timed out waiting for KeePassXC", 1)
+            self.sock.settimeout(left)
+            try:
+                chunk = self.sock.recv(1 << 20)
+            except TimeoutError:
+                raise KpxcError("timed out waiting for KeePassXC", 1) from None
+            if not chunk:
+                raise KpxcError("KeePassXC closed the connection", 1)
+            self.buf += chunk.decode("utf-8", "replace")
+
+    def _recv_action(self, action: str, timeout: float) -> dict:
+        # Skip unsolicited notifications (database-locked/unlocked, etc).
+        deadline = time.monotonic() + timeout
+        while True:
+            resp = self._recv(max(0.1, deadline - time.monotonic()))
+            if resp.get("action") == action:
+                return resp
+
+    def _change_public_keys(self) -> None:
+        nonce = nacl.utils.random(24)
+        self._send(
+            {
+                "action": "change-public-keys",
+                "publicKey": b64e(bytes(self.sk.public_key)),
+                "nonce": b64e(nonce),
+                "clientID": self.client_id,
+            }
+        )
+        resp = self._recv_action("change-public-keys", 15)
+        if resp.get("error") or not resp.get("publicKey"):
+            raise map_error(resp)
+        if resp.get("nonce") != b64e(incr_nonce(nonce)):
+            raise KpxcError("nonce mismatch on change-public-keys", 1)
+        self.box = Box(self.sk, PublicKey(b64d(resp["publicKey"])))
+
+    def call(
+        self, action: str, payload: dict, timeout: float = 30.0, unlock: bool = True
+    ) -> dict:
+        assert self.box is not None
+        nonce = nacl.utils.random(24)
+        inner = dict(payload, action=action)
+        enc = self.box.encrypt(json.dumps(inner).encode(), nonce).ciphertext
+        msg = {
+            "action": action,
+            "message": b64e(enc),
+            "nonce": b64e(nonce),
+            "clientID": self.client_id,
+        }
+        if unlock:
+            msg["triggerUnlock"] = "true"
+        self._send(msg)
+        resp = self._recv_action(action, timeout)
+        if "message" not in resp:
+            raise map_error(resp)
+        rnonce = b64d(resp["nonce"])
+        if rnonce != incr_nonce(nonce):
+            raise KpxcError(f"nonce mismatch on {action}", 1)
+        try:
+            plain = self.box.decrypt(b64d(resp["message"]), rnonce)
+        except CryptoError:
+            raise KpxcError(f"cannot decrypt {action} response", 1) from None
+        out = json.loads(plain)
+        if out.get("error") or out.get("success") == "false":
+            raise map_error(out)
+        return out
+
+    def close(self) -> None:
+        try:
+            self.sock.close()
+        except OSError:
+            pass
+
+
+# -- association store ------------------------------------------------------
+def load_assoc() -> dict | None:
+    try:
+        return json.loads(ASSOC_FILE.read_text())
+    except (OSError, ValueError):
+        return None
+
+
+def save_assoc(data: dict) -> None:
+    CONF_DIR.mkdir(mode=0o700, parents=True, exist_ok=True)
+    os.chmod(CONF_DIR, 0o700)
+    tmp = ASSOC_FILE.with_suffix(".tmp")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        json.dump(data, f)
+    os.replace(tmp, ASSOC_FILE)
+    os.chmod(ASSOC_FILE, 0o600)
+
+
+def test_assoc(s: Session, a: dict) -> bool:
+    try:
+        s.call("test-associate", {"id": a["id"], "key": a["idKey"]}, timeout=30)
+        return True
+    except KpxcError as e:
+        if e.code in (7,):
+            return False
+        raise
+
+
+def require_assoc(s: Session) -> dict:
+    a = load_assoc()
+    if not a or not test_assoc(s, a):
+        raise KpxcError("not associated — run: kpxc-browser associate", 7)
+    return a
+
+
+# -- subcommands -------------------------------------------------------------
+def cmd_associate(args) -> int:
+    s = Session()
+    try:
+        a = load_assoc()
+        if a and test_assoc(s, a):
+            print(
+                f"already associated id={a['id']} client={a.get('client', CLIENT_NAME)}"
+            )
+            return 0
+        id_sk = PrivateKey.generate()
+        print(
+            f"KeePassXC is showing an association dialog — approve it and name it '{args.name}'",
+            file=sys.stderr,
+        )
+        resp = s.call(
+            "associate",
+            {
+                "key": b64e(bytes(s.sk.public_key)),
+                "idKey": b64e(bytes(id_sk.public_key)),
+            },
+            timeout=args.timeout,
+        )
+        if not resp.get("id"):
+            raise KpxcError("association failed (no id returned)", 8)
+        save_assoc(
+            {
+                "id": resp["id"],
+                "idKey": b64e(bytes(id_sk.public_key)),
+                "client": CLIENT_NAME,
+                "name": args.name,
+                "created": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+            }
+        )
+        print(f"associated id={resp['id']} stored={ASSOC_FILE}")
+        return 0
+    finally:
+        s.close()
+
+
+def cmd_status(_args) -> int:
+    s = Session()
+    try:
+        a = load_assoc()
+        try:
+            ok = bool(a) and test_assoc(s, a)
+            h = s.call("get-databasehash", {}, timeout=30).get("hash")
+        except KpxcError as e:
+            if e.code != 6:
+                raise
+            print("database: locked — unlock KeePassXC")
+            ok, h = False, None
+        print(
+            f"associated: {'yes' if ok else 'no'}" + (f" (id={a['id']})" if ok else "")
+        )
+        print(f"database_hash: {'present' if h else 'absent'}")
+        return 0 if ok else 7
+    finally:
+        s.close()
+
+
+def get_logins(s: Session, a: dict, url: str, timeout: float) -> list[dict]:
+    resp = s.call(
+        "get-logins",
+        {"url": url, "submitUrl": url, "keys": [{"id": a["id"], "key": a["idKey"]}]},
+        timeout=timeout,
+    )
+    return list(resp.get("entries") or [])
+
+
+def get_totp(s: Session, entry: dict, timeout: float) -> str:
+    """Current TOTP code for an entry; never printed by callers."""
+    code = str(entry.get("totp") or "")
+    if code:
+        return code
+    uuid = entry.get("uuid")
+    if not uuid:
+        raise KpxcError("entry has no uuid; cannot request TOTP", 1)
+    resp = s.call("get-totp", {"uuid": uuid}, timeout=timeout)
+    code = str(resp.get("totp") or "")
+    if not code:
+        raise KpxcError("entry has no TOTP configured in KeePassXC", 4)
+    return code
+
+
+def safe(v) -> str:
+    return re.sub(r"[\x00-\x1f]", " ", str(v or ""))
+
+
+def cmd_logins(args) -> int:
+    s = Session()
+    try:
+        a = require_assoc(s)
+        try:
+            entries = get_logins(s, a, args.url, args.timeout)
+        except KpxcError as e:
+            if e.code == 4:
+                entries = []
+            else:
+                raise
+        if not entries:
+            print(f"no logins for {args.url}", file=sys.stderr)
+            return 4
+        print(f"{'idx':>3}  {'title':<30} {'username':<30} {'totp':<4} uuid")
+        for i, e in enumerate(entries):
+            has_totp = "yes" if e.get("totp") else "?"
+            print(
+                f"{i:>3}  {safe(e.get('name')):<30} {safe(e.get('login')):<30} {has_totp:<4} {safe(e.get('uuid'))}"
+            )
+        print(f"count={len(entries)}")
+        return 0
+    finally:
+        s.close()
+
+
+# -- CDP ---------------------------------------------------------------------
+def discover_cdp_port() -> int:
+    meta = CHROME_PROFILES / f"{CHROME_PROFILE}.meta.json"
+    try:
+        port = int(json.loads(meta.read_text())["port"])
+        if port:
+            return port
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    try:
+        return int(
+            (CHROME_PROFILES / CHROME_PROFILE / "DevToolsActivePort")
+            .read_text()
+            .split()[0]
+        )
+    except (OSError, ValueError, IndexError):
+        pass
+    for p in Path("/proc").iterdir():
+        if not p.name.isdigit():
+            continue
+        try:
+            argv = (p / "cmdline").read_bytes().split(b"\0")
+        except OSError:
+            continue
+        if any(CHROME_PROFILE.encode() in x for x in argv):
+            for x in argv:
+                m = re.match(rb"--remote-debugging-port=(\d+)", x)
+                if m and int(m.group(1)):
+                    return int(m.group(1))
+    raise KpxcError(f"cannot discover CDP port for {CHROME_PROFILE}", 9)
+
+
+class Cdp:
+    def __init__(self, ws_url: str):
+        import websocket
+
+        self.ws = websocket.create_connection(ws_url, timeout=15, suppress_origin=True)
+        self.n = 0
+
+    def send(self, method: str, params: dict | None = None) -> dict:
+        self.n += 1
+        mid = self.n
+        self.ws.send(json.dumps({"id": mid, "method": method, "params": params or {}}))
+        while True:
+            msg = json.loads(self.ws.recv())
+            if msg.get("id") == mid:
+                if "error" in msg:
+                    raise KpxcError(
+                        f"CDP {method} failed: {msg['error'].get('message')}", 1
+                    )
+                return msg.get("result", {})
+
+    def close(self) -> None:
+        with contextlib.suppress(Exception):
+            self.ws.close()
+
+
+FILL_FN = """function(user, pass, userSel, passSel, submitSel) {
+  const setVal = (el, v) => {
+    const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype
+                                                    : HTMLInputElement.prototype;
+    Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, v);
+    el.dispatchEvent(new Event('input', {bubbles: true}));
+    el.dispatchEvent(new Event('change', {bubbles: true}));
+  };
+  const u = document.querySelector(userSel);
+  const p = document.querySelector(passSel);
+  if (!u) return 'nouser';
+  if (!p) return 'nopass';
+  u.focus(); setVal(u, user); u.blur();
+  p.focus(); setVal(p, pass); p.blur();
+  if (submitSel) {
+    const b = document.querySelector(submitSel);
+    if (!b) return 'nosubmit';
+    b.click();
+    return 'submitted';
+  }
+  return 'filled';
+}"""
+
+
+def cdp_fill(
+    port: int,
+    tab_match: str,
+    user: str,
+    pw: str,
+    user_sel: str,
+    pass_sel: str,
+    submit_sel: str | None,
+) -> str:
+    with urllib.request.urlopen(f"http://127.0.0.1:{port}/json/list", timeout=10) as r:
+        tabs = json.loads(r.read())
+    tab = next(
+        (t for t in tabs if t.get("type") == "page" and tab_match in t.get("url", "")),
+        None,
+    )
+    if not tab:
+        raise KpxcError(
+            f"no tab whose URL contains '{tab_match}' on CDP port {port}", 9
+        )
+    c = Cdp(tab["webSocketDebuggerUrl"])
+    try:
+        doc = c.send(
+            "Runtime.evaluate", {"expression": "document", "returnByValue": False}
+        )
+        oid = doc["result"]["objectId"]
+        res = c.send(
+            "Runtime.callFunctionOn",
+            {
+                "objectId": oid,
+                "functionDeclaration": FILL_FN,
+                "arguments": [
+                    {"value": v}
+                    for v in (user, pw, user_sel, pass_sel, submit_sel or "")
+                ],
+                "returnByValue": True,
+            },
+        )
+        if "exceptionDetails" in res:
+            raise KpxcError("fill script threw an exception in the page", 1)
+        return str(res["result"].get("value"))
+    finally:
+        c.close()
+
+
+FOCUS_FN = """function(sel, submitSel) {
+  const el = document.querySelector(sel);
+  if (!el) return 'nootp';
+  if (submitSel && !document.querySelector(submitSel)) return 'nosubmit';
+  el.focus();
+  if (el.select) el.select();
+  return 'focused';
+}"""
+
+CLICK_FN = """function(sel) {
+  const b = document.querySelector(sel);
+  if (!b) return 'nosubmit';
+  b.click();
+  return 'submitted';
+}"""
+
+
+def page_call(c: Cdp, fn: str, *args: str) -> str:
+    doc = c.send("Runtime.evaluate", {"expression": "document", "returnByValue": False})
+    res = c.send(
+        "Runtime.callFunctionOn",
+        {
+            "objectId": doc["result"]["objectId"],
+            "functionDeclaration": fn,
+            "arguments": [{"value": v} for v in args],
+            "returnByValue": True,
+        },
+    )
+    if "exceptionDetails" in res:
+        raise KpxcError("page script threw an exception", 1)
+    return str(res["result"].get("value"))
+
+
+def cdp_type_otp(
+    port: int, tab_match: str, code: str, otp_sel: str, submit_sel: str | None
+) -> str:
+    """Focus the first OTP input and type the code one character at a time with
+    Input.insertText, so split per-digit inputs (focus auto-advances) and single
+    fields both work. The code stays in-process."""
+    with urllib.request.urlopen(f"http://127.0.0.1:{port}/json/list", timeout=10) as r:
+        tabs = json.loads(r.read())
+    tab = next(
+        (t for t in tabs if t.get("type") == "page" and tab_match in t.get("url", "")),
+        None,
+    )
+    if not tab:
+        raise KpxcError(
+            f"no tab whose URL contains '{tab_match}' on CDP port {port}", 9
+        )
+    c = Cdp(tab["webSocketDebuggerUrl"])
+    try:
+        state = page_call(c, FOCUS_FN, otp_sel, submit_sel or "")
+        if state != "focused":
+            return state
+        for ch in code:
+            c.send("Input.insertText", {"text": ch})
+            time.sleep(0.05)
+        if submit_sel:
+            time.sleep(0.2)
+            return page_call(c, CLICK_FN, submit_sel)
+        return "filled"
+    finally:
+        c.close()
+
+
+def pick_entry(entries: list[dict], index: int | None) -> tuple[dict | None, int]:
+    if not entries:
+        return None, 4
+    if index is None:
+        if len(entries) > 1:
+            return None, 3
+        return entries[0], 0
+    if not 0 <= index < len(entries):
+        return None, 2
+    return entries[index], 0
+
+
+def cmd_fill_otp(args) -> int:
+    port = discover_cdp_port() if args.cdp_port == "auto" else int(args.cdp_port)
+    s = Session()
+    try:
+        a = require_assoc(s)
+        try:
+            entries = get_logins(s, a, args.url, args.timeout)
+        except KpxcError as e:
+            if e.code == 4:
+                entries = []
+            else:
+                raise
+        e, rc = pick_entry(entries, args.index)
+        if e is None:
+            msg = {
+                4: f"no logins for {args.url}",
+                3: f"{len(entries)} logins match; rerun with --index (see: kpxc-browser logins URL)",
+                2: f"--index {args.index} out of range (count={len(entries)})",
+            }[rc]
+            print(msg, file=sys.stderr)
+            return rc
+        code = get_totp(s, e, args.timeout)
+    finally:
+        s.close()
+    entries = None  # drop other entries' secrets
+    result = cdp_type_otp(port, args.tab_match, code, args.otp_sel, args.submit_sel)
+    code = ""
+    if result in ("nootp", "nosubmit"):
+        print(f"fill-otp failed: selector not found ({result})", file=sys.stderr)
+        return 1
+    print(
+        f"filled otp entry={safe(e.get('name'))} submitted={'true' if result == 'submitted' else 'false'}"
+    )
+    return 0
+
+
+def cmd_fill(args) -> int:
+    port = discover_cdp_port() if args.cdp_port == "auto" else int(args.cdp_port)
+    s = Session()
+    try:
+        a = require_assoc(s)
+        try:
+            entries = get_logins(s, a, args.url, args.timeout)
+        except KpxcError as e:
+            if e.code == 4:
+                entries = []
+            else:
+                raise
+    finally:
+        s.close()
+    if not entries:
+        print(f"no logins for {args.url}", file=sys.stderr)
+        return 4
+    if args.index is None:
+        if len(entries) > 1:
+            print(
+                f"{len(entries)} logins match; rerun with --index (see: kpxc-browser logins URL)",
+                file=sys.stderr,
+            )
+            return 3
+        idx = 0
+    else:
+        idx = args.index
+        if not 0 <= idx < len(entries):
+            print(f"--index {idx} out of range (count={len(entries)})", file=sys.stderr)
+            return 2
+    e = entries[idx]
+    user, pw = str(e.get("login") or ""), str(e.get("password") or "")
+    entries = None  # drop other entries' secrets
+    result = cdp_fill(
+        port, args.tab_match, user, pw, args.user_sel, args.pass_sel, args.submit_sel
+    )
+    pw = ""
+    if result in ("nouser", "nopass", "nosubmit"):
+        print(f"fill failed: selector not found ({result})", file=sys.stderr)
+        return 1
+    print(
+        f"filled user={safe(user)} entry={safe(e.get('name'))} submitted={'true' if result == 'submitted' else 'false'}"
+    )
+    return 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(
+        prog="kpxc-browser", description=__doc__.split("\n\n")[0]
+    )
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("associate")
+    p.add_argument("--name", default="agent-helper")
+    p.add_argument("--timeout", type=float, default=180)
+    p.set_defaults(fn=cmd_associate)
+    p = sub.add_parser("status")
+    p.set_defaults(fn=cmd_status)
+    p = sub.add_parser("logins")
+    p.add_argument("url")
+    p.add_argument("--timeout", type=float, default=180)
+    p.set_defaults(fn=cmd_logins)
+    p = sub.add_parser("fill")
+    p.add_argument("url")
+    p.add_argument("--cdp-port", required=True, help="port number or 'auto'")
+    p.add_argument("--tab-match", required=True)
+    p.add_argument("--user-sel", required=True)
+    p.add_argument("--pass-sel", required=True)
+    p.add_argument("--index", type=int)
+    p.add_argument("--submit-sel")
+    p.add_argument("--timeout", type=float, default=180)
+    p.set_defaults(fn=cmd_fill)
+    p = sub.add_parser(
+        "fill-otp",
+        help="type the entry's current TOTP into an OTP field (split digit inputs ok)",
+    )
+    p.add_argument("url")
+    p.add_argument("--cdp-port", required=True, help="port number or 'auto'")
+    p.add_argument("--tab-match", required=True)
+    p.add_argument(
+        "--otp-sel",
+        default="input[autocomplete='one-time-code'], #otp-input input, input[inputmode='numeric']",
+        help="CSS for the (first) OTP input",
+    )
+    p.add_argument("--index", type=int)
+    p.add_argument("--submit-sel")
+    p.add_argument("--timeout", type=float, default=180)
+    p.set_defaults(fn=cmd_fill_otp)
+    args = ap.parse_args()
+    try:
+        return args.fn(args)
+    except KpxcError as e:
+        print(f"kpxc-browser: {e}", file=sys.stderr)
+        return e.code
+    except KeyboardInterrupt:
+        return 130
+    except Exception as e:  # noqa: BLE001 — never echo payloads; type + short text only
+        print(f"kpxc-browser: {type(e).__name__}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

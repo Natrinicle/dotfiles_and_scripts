@@ -5,7 +5,7 @@ Counts and layout match the root `README.md` and `toolkit.yaml`.
 
 ## Contents
 
-- **Rules** (50) including `code-quality`, `security`, `subagents-first`,
+- **Rules** (52) including `code-quality`, `security`, `subagents-first`,
   `prefer-subagents-before-compaction`,
   `public-api-auth`, `ask-before-remote-actions`,
   `prefer-helper-scripts`, `prefer-updates-before-workarounds`,
@@ -13,7 +13,7 @@ Counts and layout match the root `README.md` and `toolkit.yaml`.
   `independent-path-cost-benefit`, `ui-option-names`,
   `toolkit-residual-identity`,
   `expected-value`, `agent-graphs`, `cups-custom-backend`, `mempalace-compact-filing`,
-  `claim-source-check`, `skill-composition` (merged-skill routing).
+  `claim-source-check`, `keepassxc-credentials`, `skill-composition` (merged-skill routing).
 - **Skills** (154) covering packaging, scanners, PII detection, MemPalace,
   Flipper IR, compiled-app unpack, forensic cores plus thin server companions,
   expected-value spend gate, agent graphs (`agent-graphs` / `loop-until-green`),
@@ -43,7 +43,10 @@ Counts and layout match the root `README.md` and `toolkit.yaml`.
   inbound are skipped.
 - **Hooks** — `agent/hooks/` copies into `{AGENT_HOME}/hooks/`. Register in
   host `settings.json` (see `hooks/README.md`). Includes
-  `control-plane-exposure.py` and `prefer-spawn-search.py`.
+  `control-plane-exposure.py` and `prefer-spawn-search.py`, plus two
+  SessionStart helpers: `sync-from-claude.sh` (keeps `~/.grok` linked to
+  `~/.claude`) and `inject-global-memory.sh` (Claude Code only: prints the
+  global `MEMORY.md` index).
 - **Writing style** — `nate-writing-style` ships `{user}` placeholder voice
   notes and a multi-party isolation rule. Replace the reference file with your
   own. Directory name is kept for install-path stability.

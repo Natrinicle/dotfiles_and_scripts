@@ -1,5 +1,5 @@
 name: dotfiles_and_scripts
-version: "0.7.22"
+version: "0.8.2"
 description: >
   Portable shell environment and shared agent rules/skills for Claude Code and Grok,
   written generically with path placeholders and no employer-specific playbooks.
@@ -15,6 +15,7 @@ paths:
   agent_rules: agent/rules/
   agent_skills: agent/skills/
   agent_agents: agent/agents/
+  agent_hooks: agent/hooks/
   agent_resources: agent/resources/
   examples: examples/
   agent_examples: agent/examples/
@@ -27,5 +28,5 @@ install:
   backup: true
 
 agent_skills_included: 154
-agent_rules_included: 50
+agent_rules_included: 52
 agent_agents_included: 10
