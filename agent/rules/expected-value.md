@@ -56,3 +56,6 @@ must cost less than the action.
 Compaction **cost** is `C_compact_parent`. Compaction **durability**
 (file necessary pieces to MemPalace so later lookup is full drawers):
 rule `mempalace-compact-filing`. The compact summary is not filing.
+
+Physical and data path loads (independent ratings, small conversion
+loss vs reliability): rule `independent-path-cost-benefit`.

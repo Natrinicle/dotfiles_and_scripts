@@ -5,11 +5,12 @@ Counts and layout match the root `README.md` and `toolkit.yaml`.
 
 ## Contents
 
-- **Rules** (48) including `code-quality`, `security`, `subagents-first`,
+- **Rules** (50) including `code-quality`, `security`, `subagents-first`,
   `prefer-subagents-before-compaction`,
   `public-api-auth`, `ask-before-remote-actions`,
   `prefer-helper-scripts`, `prefer-updates-before-workarounds`,
   `prefer-pipx`, `recap-touched-hardware`,
+  `independent-path-cost-benefit`, `ui-option-names`,
   `toolkit-residual-identity`,
   `expected-value`, `agent-graphs`, `cups-custom-backend`, `mempalace-compact-filing`,
   `claim-source-check`, `skill-composition` (merged-skill routing).

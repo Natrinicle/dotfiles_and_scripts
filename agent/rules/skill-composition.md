@@ -148,5 +148,10 @@ unrelated media or artifact kinds.
     signalbackup-tools. Signal APK unpack stays on
     reverse-engineering-protocols. Do not grow leftover-account-sessions
     into archive decrypt.
+26. **Independent path loads vs spend EV** → **independent-path-cost-benefit**
+    for topology-first watts, packets, or conversion hops (rate each path;
+    a small loss that buys reliability is worth it). **expected-value**
+    stays USD, tokens, wall-clock, and context-window. Do not grow
+    expected-value into power-flow topology.
 
 Own hardware / own copy only. Do not commit APKs, blobs, or secrets.

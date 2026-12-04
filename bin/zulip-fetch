@@ -1,0 +1,799 @@
+#!/usr/bin/env python3
+"""Read Zulip JSON via desktop session cookies or zuliprc.
+
+Rule: prefer-helper-scripts. Call this instead of copying Electron
+Chromium Cookies sqlite, guessing CSRF cookie names, or inlining
+/json/messages curls in the parent thought loop.
+
+GET only. Never prints cookies, CSRF tokens, or API keys.
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import configparser
+import hashlib
+import json
+import os
+import re
+import shutil
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import urllib.error
+import urllib.parse
+import urllib.request
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+VERSION = "1.0.0"
+USER_AGENT = f"zulip-fetch/{VERSION}"
+DEFAULT_FLATPAK_ID = "org.zulip.Zulip"
+SESSION_NAMES = ("__Host-sessionid", "sessionid")
+CSRF_NAMES = ("__Host-csrftoken", "csrftoken")
+MUTATING_FLAGS = (
+    "--post",
+    "--send",
+    "--put",
+    "--patch",
+    "--delete",
+    "--content",
+)
+
+# Linux Chromium OSCrypt default when the keyring is unused.
+_CHROME_PASSWORD = b"peanuts"
+_CHROME_SALT = b"saltysalt"
+_CHROME_IV = b" " * 16
+_CHROME_KEY_LEN = 16
+_CHROME_PBKDF2_ITERS = 1
+
+
+class FetchError(Exception):
+    """User-facing failure; message must not contain secrets."""
+
+
+def usage() -> str:
+    return """\
+Usage: zulip-fetch [--self-test] [--whoami] [--cookie-status]
+                   [--site URL] [--stream NAME] [--topic NAME]
+                   [--narrow JSON] [--pm-with EMAIL] [--dm ID,ID]
+                   [--message-id ID] [--anchor newest|ID]
+                   [--num-before N] [--num-after N]
+                   [--cookies-db PATH] [--flatpak-id ID] [--zuliprc PATH]
+
+Read Zulip /json/users/me and /json/messages (or /api/v1/* with zuliprc).
+Rule prefer-helper-scripts: call this instead of re-deriving Electron cookies.
+
+  --self-test       Parser, CSRF names, v10 cookie round-trip; no network
+  --whoami          GET /json/users/me (or /api/v1/users/me)
+  --cookie-status   has_session / has_csrf / cookies_db; never cookie values
+  --site URL        Realm (else ZULIP_SITE, zulip-fetch config, zuliprc)
+  --stream NAME     Narrow operator channel
+  --topic NAME      Narrow operator topic
+  --narrow JSON     Raw Zulip narrow array
+  --pm-with EMAIL   DM narrow (pm-with)
+  --dm ID,ID        DM narrow with integer user ids (not a string)
+  --message-id ID   GET one message
+  --anchor          Default newest
+  --num-before      Default 40
+  --num-after       Default 0
+  --cookies-db PATH Electron/Chromium Cookies sqlite
+  --flatpak-id ID   Default org.zulip.Zulip
+  --zuliprc PATH    Default ~/.zuliprc
+  -h, --help        This help
+
+Auth (first that works):
+  1. Electron Flatpak Cookies (copy; live sqlite is locked)
+     $HOME/.var/app/<flatpak>/config/Zulip/Partitions/webviewsession/Cookies
+  2. ~/.zuliprc [api] email + key then HTTP Basic on /api/v1/*
+  3. ZULIP_EMAIL + ZULIP_API_KEY
+
+Never prints cookies or keys. GET only. Posting is not this helper.
+"""
+
+
+def chrome_key() -> bytes:
+    return hashlib.pbkdf2_hmac(
+        "sha1",
+        _CHROME_PASSWORD,
+        _CHROME_SALT,
+        _CHROME_PBKDF2_ITERS,
+        dklen=_CHROME_KEY_LEN,
+    )
+
+
+def pkcs7_pad(data: bytes, block: int = 16) -> bytes:
+    n = block - (len(data) % block)
+    return data + bytes([n]) * n
+
+
+def pkcs7_unpad(data: bytes, block: int = 16) -> bytes:
+    if not data or len(data) % block:
+        raise ValueError("bad ciphertext length")
+    n = data[-1]
+    if n < 1 or n > block or data[-n:] != bytes([n]) * n:
+        raise ValueError("bad padding")
+    return data[:-n]
+
+
+def _cryptography_aes128_cbc(
+    key: bytes, iv: bytes, data: bytes, *, decrypt: bool
+) -> bytes:
+    from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+
+    cipher = Cipher(algorithms.AES(key), modes.CBC(iv))
+    if decrypt:
+        dec = cipher.decryptor()
+        out = dec.update(data) + dec.finalize()
+        return pkcs7_unpad(out)
+    enc = cipher.encryptor()
+    padded = pkcs7_pad(data)
+    return enc.update(padded) + enc.finalize()
+
+
+def _openssl_aes128_cbc(key: bytes, iv: bytes, data: bytes, *, decrypt: bool) -> bytes:
+    cmd = ["openssl", "enc", "-aes-128-cbc", "-K", key.hex(), "-iv", iv.hex()]
+    if decrypt:
+        cmd.append("-d")
+    proc = subprocess.run(cmd, input=data, capture_output=True, check=False)
+    if proc.returncode != 0:
+        raise FetchError("could not decrypt Chromium cookie (openssl aes failed)")
+    return proc.stdout
+
+
+def aes128_cbc(key: bytes, iv: bytes, data: bytes, *, decrypt: bool) -> bytes:
+    try:
+        return _cryptography_aes128_cbc(key, iv, data, decrypt=decrypt)
+    except ImportError:
+        pass
+    return _openssl_aes128_cbc(key, iv, data, decrypt=decrypt)
+
+
+def chrome_decrypt(blob: bytes) -> str:
+    if not blob:
+        return ""
+    if isinstance(blob, memoryview):
+        blob = blob.tobytes()
+    if blob[:3] in (b"v10", b"v11"):
+        plaintext = aes128_cbc(chrome_key(), _CHROME_IV, blob[3:], decrypt=True)
+        return plaintext.decode("utf-8")
+    try:
+        return blob.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise FetchError("cookie blob is not v10/v11 and not utf-8") from exc
+
+
+def chrome_encrypt_v10(plaintext: bytes) -> bytes:
+    return b"v10" + aes128_cbc(chrome_key(), _CHROME_IV, plaintext, decrypt=False)
+
+
+def pick_named_cookie(cookies: dict[str, str], names: tuple[str, ...]) -> str | None:
+    for name in names:
+        if cookies.get(name):
+            return name
+    return None
+
+
+def host_matches(host_key: str, hostname: str) -> bool:
+    hk = host_key.lower().rstrip(".")
+    hn = hostname.lower().rstrip(".")
+    if hk.startswith("."):
+        suffix = hk[1:]
+        return hn == suffix or hn.endswith("." + suffix)
+    return hn == hk or hn.endswith("." + hk)
+
+
+def normalize_site(url: str) -> str:
+    url = url.strip().rstrip("/")
+    if not url:
+        raise FetchError("empty site")
+    if "://" not in url:
+        url = "https://" + url
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme not in ("https", "http") or not parsed.netloc:
+        raise FetchError("site must be an http(s) URL")
+    return f"{parsed.scheme}://{parsed.netloc}"
+
+
+def site_hostname(site: str) -> str:
+    return urllib.parse.urlparse(site).hostname or ""
+
+
+def xdg_config_home() -> Path:
+    return Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
+
+
+def default_zuliprc() -> Path:
+    return Path.home() / ".zuliprc"
+
+
+def config_site_file() -> Path:
+    return xdg_config_home() / "zulip-fetch" / "site"
+
+
+def candidate_cookie_dbs(flatpak_id: str) -> list[Path]:
+    home = Path.home()
+    return [
+        home
+        / ".var/app"
+        / flatpak_id
+        / "config/Zulip/Partitions/webviewsession/Cookies",
+        home / ".config/Zulip/Partitions/webviewsession/Cookies",
+        home / ".var/app" / flatpak_id / "config/Zulip/Cookies",
+        home / ".config/Zulip/Cookies",
+    ]
+
+
+def resolve_cookies_db(explicit: Path | None, flatpak_id: str) -> Path | None:
+    if explicit is not None:
+        return explicit if explicit.is_file() else None
+    found = [p for p in candidate_cookie_dbs(flatpak_id) if p.is_file()]
+    if not found:
+        return None
+    preferred = found[0]
+    if "webviewsession" in str(preferred):
+        return preferred
+    return max(found, key=lambda p: p.stat().st_mtime)
+
+
+def copy_cookies_db(src: Path, dest_dir: Path) -> Path:
+    dest = dest_dir / "Cookies"
+    shutil.copy2(src, dest)
+    for suffix in ("-wal", "-shm", "-journal"):
+        extra = Path(str(src) + suffix)
+        if extra.is_file():
+            shutil.copy2(extra, Path(str(dest) + suffix))
+    os.chmod(dest, 0o600)
+    return dest
+
+
+def cookie_value(value: str, encrypted_value: bytes) -> str:
+    if value:
+        return value
+    if not encrypted_value:
+        return ""
+    return chrome_decrypt(encrypted_value)
+
+
+def load_cookies_from_db(db_path: Path, hostname: str | None) -> dict[str, str]:
+    conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+    try:
+        cur = conn.execute("SELECT host_key, name, value, encrypted_value FROM cookies")
+        out: dict[str, str] = {}
+        for host_key, name, value, encrypted_value in cur:
+            if hostname and not host_matches(str(host_key), hostname):
+                continue
+            try:
+                decoded = cookie_value(value or "", encrypted_value or b"")
+            except (FetchError, ValueError, UnicodeDecodeError):
+                continue
+            if decoded:
+                out[str(name)] = decoded
+        return out
+    finally:
+        conn.close()
+
+
+@dataclass
+class Zuliprc:
+    email: str = ""
+    key: str = ""
+    site: str = ""
+
+
+def parse_zuliprc(path: Path) -> Zuliprc:
+    parser = configparser.ConfigParser()
+    read = parser.read(path)
+    if not read:
+        raise FetchError(f"could not read zuliprc at {path}")
+    section = "api" if parser.has_section("api") else parser.sections()[0]
+    email = parser.get(section, "email", fallback="").strip()
+    key = parser.get(section, "key", fallback="").strip()
+    site = parser.get(section, "site", fallback="").strip()
+    return Zuliprc(email=email, key=key, site=site)
+
+
+def resolve_site(cli_site: str | None, zuliprc: Zuliprc | None) -> str | None:
+    if cli_site:
+        return normalize_site(cli_site)
+    env = os.environ.get("ZULIP_SITE", "").strip()
+    if env:
+        return normalize_site(env)
+    site_file = config_site_file()
+    if site_file.is_file():
+        text = site_file.read_text(encoding="utf-8").strip().splitlines()
+        if text:
+            return normalize_site(text[0])
+    if zuliprc and zuliprc.site:
+        return normalize_site(zuliprc.site)
+    return None
+
+
+def load_zuliprc(path: Path | None) -> Zuliprc | None:
+    candidate = path or default_zuliprc()
+    if not candidate.is_file():
+        env_email = os.environ.get("ZULIP_EMAIL", "").strip()
+        env_key = os.environ.get("ZULIP_API_KEY", "").strip()
+        if env_email and env_key:
+            return Zuliprc(
+                email=env_email,
+                key=env_key,
+                site=os.environ.get("ZULIP_SITE", ""),
+            )
+        return None
+    parsed = parse_zuliprc(candidate)
+    if not parsed.email:
+        parsed.email = os.environ.get("ZULIP_EMAIL", "").strip()
+    if not parsed.key:
+        parsed.key = os.environ.get("ZULIP_API_KEY", "").strip()
+    return parsed
+
+
+def build_narrow(
+    *,
+    raw: str | None,
+    stream: str | None,
+    topic: str | None,
+    pm_with: str | None,
+    dm: str | None,
+) -> list[dict[str, Any]] | None:
+    if raw:
+        if stream or topic or pm_with or dm:
+            raise FetchError("--narrow cannot mix with --stream/--topic/--pm-with/--dm")
+        try:
+            data = json.loads(raw)
+        except json.JSONDecodeError as exc:
+            raise FetchError("--narrow must be JSON") from exc
+        if not isinstance(data, list):
+            raise FetchError("--narrow must be a JSON array")
+        return data
+    if pm_with:
+        if stream or topic or dm:
+            raise FetchError("--pm-with cannot mix with --stream/--topic/--dm")
+        return [{"operator": "pm-with", "operand": pm_with}]
+    if dm:
+        if stream or topic:
+            raise FetchError("--dm cannot mix with --stream/--topic")
+        ids: list[int] = []
+        for part in dm.split(","):
+            part = part.strip()
+            if not part:
+                continue
+            if not part.isdigit():
+                raise FetchError(
+                    "--dm needs integer user ids (string ids return HTTP 400)"
+                )
+            ids.append(int(part))
+        if len(ids) < 1:
+            raise FetchError("--dm needs at least one user id")
+        return [{"operator": "dm", "operand": ids}]
+    if stream or topic:
+        clauses: list[dict[str, Any]] = []
+        if stream:
+            clauses.append({"operator": "channel", "operand": stream})
+        if topic:
+            if not stream:
+                raise FetchError("--topic needs --stream")
+            clauses.append({"operator": "topic", "operand": topic})
+        return clauses
+    return None
+
+
+def cookie_header(cookies: dict[str, str]) -> str:
+    names: list[str] = []
+    for group in (SESSION_NAMES, CSRF_NAMES):
+        picked = pick_named_cookie(cookies, group)
+        if picked and picked not in names:
+            names.append(picked)
+    for name in sorted(cookies):
+        if name not in names:
+            names.append(name)
+    return "; ".join(f"{name}={cookies[name]}" for name in names if cookies.get(name))
+
+
+def redact_secrets(text: str, secrets: list[str]) -> str:
+    out = text
+    for secret in secrets:
+        if secret:
+            out = out.replace(secret, "<redacted>")
+    out = re.sub(r"(Cookie:\s*)(.+)", r"\1<redacted>", out, flags=re.IGNORECASE)
+    out = re.sub(r"(X-CSRFToken:\s*)(\S+)", r"\1<redacted>", out, flags=re.IGNORECASE)
+    out = re.sub(
+        r"(Authorization:\s*Basic\s+)(\S+)", r"\1<redacted>", out, flags=re.IGNORECASE
+    )
+    return out
+
+
+def refuse_mutating(argv: list[str]) -> None:
+    lowered = {a.lower() for a in argv}
+    for flag in MUTATING_FLAGS:
+        if flag in lowered or flag.lstrip("-") in lowered:
+            raise FetchError(
+                "zulip-fetch is GET-only; posting a message is not this helper"
+            )
+    for arg in argv:
+        if arg.upper() in {"POST", "PUT", "PATCH", "DELETE"}:
+            raise FetchError(
+                "zulip-fetch is GET-only; posting a message is not this helper"
+            )
+
+
+@dataclass
+class Auth:
+    mode: str
+    cookies: dict[str, str]
+    email: str = ""
+    key: str = ""
+
+    def secrets(self) -> list[str]:
+        out = list(self.cookies.values())
+        if self.key:
+            out.append(self.key)
+        if self.email and self.key:
+            token = base64.b64encode(f"{self.email}:{self.key}".encode()).decode()
+            out.append(token)
+        return out
+
+    def headers(self) -> dict[str, str]:
+        headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
+        if self.mode == "session-cookie":
+            headers["Cookie"] = cookie_header(self.cookies)
+            csrf_name = pick_named_cookie(self.cookies, CSRF_NAMES)
+            if csrf_name:
+                headers["X-CSRFToken"] = self.cookies[csrf_name]
+        elif self.mode == "zuliprc":
+            token = base64.b64encode(f"{self.email}:{self.key}".encode()).decode()
+            headers["Authorization"] = f"Basic {token}"
+        return headers
+
+    def api_prefix(self) -> str:
+        return "/json" if self.mode == "session-cookie" else "/api/v1"
+
+
+def http_get(
+    url: str, headers: dict[str, str], secrets: list[str], timeout: int = 30
+) -> tuple[int, bytes]:
+    req = urllib.request.Request(url, headers=headers, method="GET")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return resp.status, resp.read()
+    except urllib.error.HTTPError as exc:
+        return exc.code, exc.read()
+    except urllib.error.URLError as exc:
+        raise FetchError(redact_secrets(f"request failed: {exc}", secrets)) from exc
+
+
+def parse_json_body(body: bytes, secrets: list[str]) -> Any:
+    text = body.decode("utf-8", "replace")
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as exc:
+        snippet = redact_secrets(text[:200], secrets)
+        raise FetchError(f"response is not JSON: {snippet}") from exc
+
+
+def dump_json(data: Any) -> None:
+    json.dump(data, sys.stdout, indent=2, ensure_ascii=False)
+    sys.stdout.write("\n")
+
+
+def cookie_status_payload(
+    *,
+    cookies_db: Path | None,
+    cookies: dict[str, str],
+    site: str | None,
+    auth_mode: str,
+) -> dict[str, Any]:
+    session_name = pick_named_cookie(cookies, SESSION_NAMES)
+    csrf_name = pick_named_cookie(cookies, CSRF_NAMES)
+    return {
+        "cookies_db": str(cookies_db) if cookies_db else None,
+        "cookies_db_exists": bool(cookies_db and cookies_db.is_file()),
+        "has_session": bool(session_name),
+        "has_csrf": bool(csrf_name),
+        "session_cookie_name": session_name,
+        "csrf_cookie_name": csrf_name,
+        "site_configured": bool(site),
+        "auth_mode": auth_mode,
+    }
+
+
+def build_messages_url(
+    site: str,
+    prefix: str,
+    narrow: list[dict[str, Any]] | None,
+    args: argparse.Namespace,
+) -> str:
+    if args.message_id is not None:
+        return f"{site}{prefix}/messages/{args.message_id}"
+    params: dict[str, str] = {
+        "anchor": str(args.anchor),
+        "num_before": str(args.num_before),
+        "num_after": str(args.num_after),
+        "apply_markdown": "false",
+    }
+    if narrow is not None:
+        params["narrow"] = json.dumps(narrow, separators=(",", ":"))
+    return f"{site}{prefix}/messages?{urllib.parse.urlencode(params)}"
+
+
+def self_test() -> int:
+    fail = 0
+
+    def check(cond: bool, msg: str) -> None:
+        nonlocal fail
+        if not cond:
+            print(f"self-test: {msg}", file=sys.stderr)
+            fail += 1
+
+    cookies = {"sessionid": "old", "__Host-sessionid": "new", "csrftoken": "c1"}
+    check(
+        pick_named_cookie(cookies, SESSION_NAMES) == "__Host-sessionid",
+        "must prefer __Host-sessionid",
+    )
+    cookies2 = {"__Host-csrftoken": "host", "csrftoken": "plain"}
+    check(
+        pick_named_cookie(cookies2, CSRF_NAMES) == "__Host-csrftoken",
+        "must prefer __Host-csrftoken",
+    )
+
+    check(
+        host_matches(".example.com", "chat.example.com"), "suffix host_key should match"
+    )
+    check(
+        host_matches("chat.example.com", "chat.example.com"),
+        "exact host_key should match",
+    )
+    check(
+        not host_matches("other.example.com", "chat.example.com"),
+        "other host must not match",
+    )
+
+    narrow = build_narrow(
+        raw=None,
+        stream="infrastructure",
+        topic="sample topic",
+        pm_with=None,
+        dm=None,
+    )
+    check(
+        narrow
+        == [
+            {"operator": "channel", "operand": "infrastructure"},
+            {"operator": "topic", "operand": "sample topic"},
+        ],
+        "stream+topic narrow",
+    )
+    dm_narrow = build_narrow(raw=None, stream=None, topic=None, pm_with=None, dm="8,9")
+    check(
+        dm_narrow == [{"operator": "dm", "operand": [8, 9]}],
+        "dm operand must be a list of ints",
+    )
+    one = build_narrow(raw=None, stream=None, topic=None, pm_with=None, dm="9")
+    check(
+        one == [{"operator": "dm", "operand": [9]}], "single dm id is [9] not a string"
+    )
+
+    try:
+        build_narrow(raw=None, stream=None, topic=None, pm_with=None, dm="not-an-id")
+        check(False, "non-integer --dm must fail")
+    except FetchError:
+        pass
+
+    try:
+        refuse_mutating(["--post"])
+        check(False, "must refuse --post")
+    except FetchError:
+        pass
+    try:
+        refuse_mutating(["--send"])
+        check(False, "must refuse --send")
+    except FetchError:
+        pass
+    try:
+        refuse_mutating(["--whoami"])
+    except FetchError:
+        check(False, "must allow --whoami")
+
+    secret = "example-cookie-value"
+    redacted = redact_secrets(
+        f"Cookie: {secret}\nX-CSRFToken: {secret}\nAuthorization: Basic abcdef",
+        [secret],
+    )
+    check("example-cookie-value" not in redacted, "redact must drop cookie values")
+    check("<redacted>" in redacted, "redact must mark redacted")
+
+    try:
+        blob = chrome_encrypt_v10(b"session-test-value")
+        check(blob.startswith(b"v10"), "v10 prefix")
+        check(chrome_decrypt(blob) == "session-test-value", "v10 peanuts round-trip")
+    except FetchError as exc:
+        check(False, f"v10 round-trip: {exc}")
+    except FileNotFoundError:
+        print("self-test: openssl missing; skipped v10 round-trip", file=sys.stderr)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        rc = Path(tmp) / "zuliprc"
+        rc.write_text(
+            "[api]\nemail=user@example.com\nkey=example-not-a-real-credential\n"
+            "site=https://chat.example.com\n",
+            encoding="utf-8",
+        )
+        parsed = parse_zuliprc(rc)
+        check(parsed.email == "user@example.com", "zuliprc email")
+        check(parsed.site == "https://chat.example.com", "zuliprc site")
+        check(parsed.key == "example-not-a-real-credential", "zuliprc key")
+
+    check(
+        normalize_site("chat.example.com") == "https://chat.example.com",
+        "bare host site",
+    )
+    header = cookie_header({"__Host-sessionid": "abc", "__Host-csrftoken": "def"})
+    check("__Host-sessionid=abc" in header, "cookie header includes session")
+    check("Cookie:" not in header, "cookie_header returns name=value pairs only")
+
+    if fail == 0:
+        print("zulip-fetch --self-test ok")
+        return 0
+    return 1
+
+
+def load_session_cookies(
+    cookies_db: Path | None, hostname: str | None
+) -> tuple[Path | None, dict[str, str]]:
+    if cookies_db is None or not cookies_db.is_file():
+        return cookies_db, {}
+    with tempfile.TemporaryDirectory(prefix="zulip-fetch.") as tmp:
+        copied = copy_cookies_db(cookies_db, Path(tmp))
+        try:
+            return cookies_db, load_cookies_from_db(copied, hostname)
+        except sqlite3.Error as exc:
+            raise FetchError(f"could not read cookies sqlite: {exc}") from exc
+
+
+def resolve_auth(
+    *,
+    cookies_db: Path | None,
+    site: str | None,
+    zuliprc: Zuliprc | None,
+) -> tuple[Auth, Path | None, dict[str, str]]:
+    hostname = site_hostname(site) if site else None
+    db_path, cookies = load_session_cookies(cookies_db, hostname)
+    if pick_named_cookie(cookies, SESSION_NAMES):
+        return Auth(mode="session-cookie", cookies=cookies), db_path, cookies
+    if zuliprc and zuliprc.email and zuliprc.key:
+        return (
+            Auth(mode="zuliprc", cookies={}, email=zuliprc.email, key=zuliprc.key),
+            db_path,
+            cookies,
+        )
+    return Auth(mode="none", cookies=cookies), db_path, cookies
+
+
+def parse_args(argv: list[str]) -> argparse.Namespace:
+    refuse_mutating(argv)
+    parser = argparse.ArgumentParser(
+        add_help=False,
+        allow_abbrev=False,
+        description="Read Zulip JSON. GET only. Never prints cookies.",
+    )
+    parser.add_argument("-h", "--help", action="store_true")
+    parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--whoami", action="store_true")
+    parser.add_argument("--cookie-status", action="store_true")
+    parser.add_argument("--site")
+    parser.add_argument("--stream")
+    parser.add_argument("--topic")
+    parser.add_argument("--narrow")
+    parser.add_argument("--pm-with")
+    parser.add_argument("--dm")
+    parser.add_argument("--message-id", type=int)
+    parser.add_argument("--anchor", default="newest")
+    parser.add_argument("--num-before", type=int, default=40)
+    parser.add_argument("--num-after", type=int, default=0)
+    parser.add_argument("--cookies-db", type=Path)
+    parser.add_argument(
+        "--flatpak-id",
+        default=os.environ.get("ZULIP_FLATPAK_ID", DEFAULT_FLATPAK_ID),
+    )
+    parser.add_argument("--zuliprc", type=Path)
+    parser.add_argument("--version", action="store_true")
+    args = parser.parse_args(argv)
+    if args.help:
+        print(usage(), end="")
+        sys.exit(0)
+    if args.version:
+        print(f"zulip-fetch {VERSION}")
+        sys.exit(0)
+    return args
+
+
+def main(argv: list[str] | None = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    try:
+        args = parse_args(argv)
+        if args.self_test:
+            return self_test()
+
+        wants_messages = any(
+            [
+                args.stream,
+                args.topic,
+                args.narrow,
+                args.pm_with,
+                args.dm,
+                args.message_id is not None,
+            ]
+        )
+        if not (args.whoami or args.cookie_status or wants_messages):
+            print(usage(), end="", file=sys.stderr)
+            return 2
+
+        zuliprc = load_zuliprc(args.zuliprc)
+        site = resolve_site(args.site, zuliprc)
+        cookies_db = resolve_cookies_db(args.cookies_db, args.flatpak_id)
+        auth, db_path, cookies = resolve_auth(
+            cookies_db=cookies_db, site=site, zuliprc=zuliprc
+        )
+
+        if args.cookie_status:
+            dump_json(
+                cookie_status_payload(
+                    cookies_db=db_path,
+                    cookies=cookies,
+                    site=site,
+                    auth_mode=auth.mode,
+                )
+            )
+            return 0 if auth.mode != "none" or (db_path and db_path.is_file()) else 1
+
+        if site is None:
+            raise FetchError(
+                "set --site, ZULIP_SITE, ~/.config/zulip-fetch/site, or ~/.zuliprc site="
+            )
+        if auth.mode == "none":
+            raise FetchError(
+                "no Zulip session (open the desktop app) and no ~/.zuliprc / ZULIP_API_KEY"
+            )
+
+        secrets = auth.secrets()
+        headers = auth.headers()
+        prefix = auth.api_prefix()
+
+        if args.whoami and not wants_messages:
+            url = f"{site}{prefix}/users/me"
+            status, body = http_get(url, headers, secrets)
+            data = parse_json_body(body, secrets)
+            if status != 200 or (
+                isinstance(data, dict) and data.get("result") == "error"
+            ):
+                msg = data.get("msg", status) if isinstance(data, dict) else status
+                raise FetchError(f"whoami HTTP {status}: {msg}")
+            dump_json(data)
+            return 0
+
+        narrow = build_narrow(
+            raw=args.narrow,
+            stream=args.stream,
+            topic=args.topic,
+            pm_with=args.pm_with,
+            dm=args.dm,
+        )
+        url = build_messages_url(site, prefix, narrow, args)
+        status, body = http_get(url, headers, secrets)
+        data = parse_json_body(body, secrets)
+        if status != 200 or (isinstance(data, dict) and data.get("result") == "error"):
+            msg = data.get("msg", status) if isinstance(data, dict) else status
+            raise FetchError(f"messages HTTP {status}: {msg}")
+        dump_json(data)
+        return 0
+    except FetchError as exc:
+        print(f"zulip-fetch: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

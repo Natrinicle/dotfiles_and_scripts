@@ -96,6 +96,22 @@ When saving a replacement:
 Hybrid search ranks similarity only. Conflicting drawers: current KG, then
 newest `filed_at`. SOP: `{MEMORY_ROOT}/mempalace-recency-and-preferences.md`.
 
+## Three tests
+
+When answering from palace:
+
+1. **Know** — `kg_query` then `search`. If empty, say the palace has nothing.
+2. **Source** — cite `drawer_id` plus URL or `source_file`. Vaulted numbers need **claim-source-check** first.
+3. **Changed** — `kg_query` (no `as_of`) then `SUPERSEDES` / `valid_to`. Keep older drawers.
+
+On `kg_add`, pass `source_drawer_id` when the fact came from a drawer.
+
+## Palace review
+
+When the user names a review, or drawers conflict: search unique phrases,
+compare current KG to older drawers, `kg_supersede` current truth. Do not
+delete drawers. Do not install a second memory stack.
+
 ## Unhappy paths
 
 - **0 drawers / skipped all** — file path passed, or content already filed

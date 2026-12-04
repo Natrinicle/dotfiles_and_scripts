@@ -44,12 +44,24 @@ Search `{AGENT_HOME}` (`~/.claude`), `~/.grok`, and the general pack in
 **one** `rg`: `harness-rg PATTERN`. Do not fire a native `grep` per copy.
 `--self-test` is offline.
 
+## Zulip retrieval
+
+Read Zulip JSON (`/json/users/me`, `/json/messages`): `zulip-fetch`.
+Do not copy Electron Chromium Cookies sqlite, guess CSRF cookie names, or
+inline `/json/messages` curls in the parent. GET only. Never print cookies
+or API keys. Site from `ZULIP_SITE`, `~/.config/zulip-fetch/site`, or
+`~/.zuliprc`. Session cookies from the Flatpak Electron app
+(`org.zulip.Zulip` default) `Partitions/webviewsession/Cookies` (copy; the
+live sqlite is locked). Fallback: `~/.zuliprc` HTTP Basic against
+`/api/v1/*`. `--self-test` is offline. Posting a message is not this helper.
+
 ## Do not
 
 - Spend thought cycles rediscovering session `DISPLAY` / `WAYLAND_DISPLAY` /
   `DBUS_SESSION_BUS_ADDRESS` for pinentry.
 - Inline `kdialog --password` plus a throwaway `/tmp` gpg wrapper.
 - Skip signing because pinentry timed out.
+- Re-derive Zulip Electron cookie copy, `__Host-csrftoken`, or narrow JSON.
 
 Landing still follows **ask-before-remote-actions**. Pack copy follows
 **skill-toolkit-sync**.

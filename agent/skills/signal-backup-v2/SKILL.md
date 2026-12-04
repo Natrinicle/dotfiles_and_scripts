@@ -4,7 +4,8 @@ description: >
   Use when reading Signal Android backup-v2 archives (SignalBackups,
   unified / secure backups, AEP / account entropy pool, snapshot main
   metadata files, signalbackup-tools v2). Pull a snapshot, decrypt
-  counts, or fetch one attachment later. Own-device only.
+  one chat with bodies, stream-decrypt attachments, or write HTML.
+  Own-device only.
 ---
 
 # Signal backup v2
@@ -34,8 +35,18 @@ APK unpack stays on **reverse-engineering-protocols**.
 6. `signal-backup-v2 decrypt --aep-file FILE --snapshot DIR`
    — MAC check, `summary.json`, `messages.jsonl` (counts + ids; no
    body text), `attachments.jsonl` (no `localKey`), `media-names.txt`.
+   `--chat-id N` limits chatItems. `--bodies` adds message text (only
+   when the user named it). `--write-keys FILE` writes mediaName +
+   localKeyHex under `$XDG_RUNTIME_DIR` (never into the export tree).
 7. One later blob: `pull-media 64hex --dest-dir DIR` then
    `decrypt-media --aep-file FILE --snapshot DIR --name 64hex --blob PATH --dest OUT`.
+8. Whole-thread spare copy (ciphertext never stored):
+   `export-thread --aep-file FILE --snapshot DIR --out DIR --chat-id N`
+   or, after a decrypt with `--write-keys`:
+   `pull-media-decrypt --keys FILE --dest DIR` then
+   `export-html --extract DIR --out DIR --chat-id N --media-dir DIR`.
+   `pull-media-decrypt` streams `adb exec-out tar` and writes plaintext
+   only. Resume skips files whose size already matches.
 
 `main` that starts `SBACKUP\x01` needs `--forward-secrecy-token-file`.
 On-device local snapshots have no prefix.
@@ -46,7 +57,7 @@ On-device local snapshots have no prefix.
 - `decrypt --bodies` only when the user names message text in the
   jsonl. Keep that file 0600; do not paste bodies into chat.
 - New dirs 0700, files 0600 (`umask 077`). Do not chmod `/tmp`.
-- Media stays on the device until the user names a `mediaName`.
+- Prefer `pull-media-decrypt` over storing ciphertext plus plaintext.
 
 ## Env
 

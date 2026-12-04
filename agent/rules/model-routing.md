@@ -116,14 +116,12 @@ Closed yes/no, enum, or rubric over text is a **decision-model** (DMM: Jev / Nim
 
 Routing: **Opus** is the default employer Claude parent. **Fable** is architecture / planning only via `employer-claude --plan`. **Sonnet** is T2 children. **Haiku** is T1 / `ANTHROPIC_SMALL_FAST_MODEL`. Do **not** set `advisorModel`. Dump harvest stays T2 Sonnet, not Fable. Pin full model ids; aliases may remap to Fable on Max.
 
-Catalog ids are host-specific (`{company}-claude` T2, `{company}-claude-opus` default API parent, `{company}-claude-fable` plan-only). Messages API `https://api.anthropic.com/v1`, `env_http_headers` `x-api-key` from the employer key env (fail closed if unset). Helper `--fetch-key` writes `~/.config/employer-parent-model/secrets.env` (mode 600). Do not use `env_key` (Bearer). Do not put the key in `config.toml`.
+Employer Claude Code is **Claude.ai sign-in only** (`employer-claude --login`). Console / Relic API keys are disabled: no `apiKeyHelper`, no `--fetch-key`, no Anthropic API catalog slugs on Grok, no employer key env in the shell. Direnv unsets `ANTHROPIC_API_KEY` / `AUTH_TOKEN` / the former key env. Grok stays on the default parent. `employer-anthropic-api-key` fail-closes. Do not put a key in settings JSON.
 
 **In scope:** employer repo roots from `EMPLOYER_REPO_ROOTS`. **Out of scope:** personal laptop stacks, home repos.
 
-Default `EMPLOYER_CLAUDE_AUTH=claudeai`: Claude Code uses Claude.ai subscription sign-in (`employer-claude --login`). Direnv unsets API keys and does not set `GROK_DEFAULT_MODEL` to an Anthropic API slug. Grok stays on the default parent. Do not `/model` an API-key slug in claudeai mode — that path bills per token.
+Keep `[subagents.models]` T0 on the local pin. `spawn_subagent` cannot pass a custom Anthropic id; general-purpose children inherit the parent.
 
-`EMPLOYER_CLAUDE_AUTH=api-key`: legacy Console path. Grok cannot swap the live parent on cwd. New sessions: direnv `GROK_DEFAULT_MODEL`, `employer-grok`, or `grok -m` the Opus catalog id. Fail closed if the key env is unset. Keep `[subagents.models]` T0 on the local pin. `spawn_subagent` cannot pass a custom Anthropic id; general-purpose children inherit the parent.
-
-Claude Code: keep user settings on the personal gateway. Employer trees use `employer-claude`. claudeai mode synthesizes `--settings` with `forceLoginMethod=claudeai` and no `apiKeyHelper`. api-key mode uses POSIX `apiKeyHelper` `employer-anthropic-api-key`. Direnv prepends `~/.config/employer-parent-model/bin`. Nested git checkouts without direnv still need the wrapper. Do not put the key in settings JSON.
+Claude Code: keep user settings on the personal gateway. Employer trees use `employer-claude`. The wrapper synthesizes `--settings` with `forceLoginMethod=claudeai` and no `apiKeyHelper`. Direnv prepends `~/.config/employer-parent-model/bin`. Nested git checkouts without direnv still need the wrapper.
 
 Helper: `employer-parent-model`. Table: `{MEMORY_ROOT}/model-routing-table.md`.

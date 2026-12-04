@@ -31,12 +31,12 @@ out of exports via `${HOME}` / `{...}` placeholders.
 │   ├── bashrc
 │   ├── bash_aliases
 │   └── bash_aliases.d/
-├── bin/                           # PATH commands (+ voice-recorder, unpack-artifact, rperks, find-patch-queue, gpg-git-commit, harness-rg, adf-ocr, screenshot-window, ephemeral-display, signal-backup-v2)
+├── bin/                           # PATH commands (+ voice-recorder, unpack-artifact, rperks, find-patch-queue, gpg-git-commit, harness-rg, zulip-fetch, adf-ocr, screenshot-window, ephemeral-display, signal-backup-v2)
 ├── lib/                           # Off-PATH helpers (adf-ocr.py → ~/.local/lib)
 ├── share/                         # Optional unit files / non-PATH assets
 ├── agent/                         # Shared Claude + Grok pack
-│   ├── rules/                     # 48 rules → ~/.claude/rules + ~/.grok/rules
-│   ├── skills/                    # 150 skills → ~/.claude/skills + ~/.grok/skills
+│   ├── rules/                     # 50 rules → ~/.claude/rules + ~/.grok/rules
+│   ├── skills/                    # 154 skills → ~/.claude/skills + ~/.grok/skills
 │   ├── agents/                    # 10 EGM personas → ~/.claude/agents + ~/.grok/agents
 │   ├── resources/                 # shared checklists + EGM docs → ~/.claude/resources
 │   ├── hooks/                     # spawn-subagent-local-pin.py, retarget-grok-plugin-symlinks.py, prefer-spawn-search.py, mempalace-postcompact-index.py, control-plane-exposure.py (register in settings.json)
@@ -97,6 +97,7 @@ out of exports via `${HOME}` / `{...}` placeholders.
 | `speakr-api` / `speakr-poll` / `speakr-notes-append` | Speakr recording API helpers |
 | `slack-auth-check` | Messaging auth preflight |
 | `harness-rg` | One `rg` across `{AGENT_HOME}` (`~/.claude`), `~/.grok`, and the general pack. `--self-test` is offline. Rule `prefer-helper-scripts`. |
+| `zulip-fetch` | Read Zulip `/json/users/me` and `/json/messages` (or `/api/v1/*` with `~/.zuliprc`). Copies Electron Flatpak Cookies (`org.zulip.Zulip` `Partitions/webviewsession`, live sqlite is locked), sends `__Host-sessionid` + `__Host-csrftoken`. GET only; never prints cookies or keys. Site from `ZULIP_SITE`, `~/.config/zulip-fetch/site`, or `~/.zuliprc`. `--self-test` is offline. Rule `prefer-helper-scripts`. |
 | `docker-service-check.sh` | Docker service health check |
 | `unpack-artifact` | Classify APK/XAPK/IPA/ELF/firmware and print likely protocol sources |
 | `screenshot-window` | Capture one KWin window by UUID/title without activating it (`/tmp/agent-screenshots`) |
@@ -165,6 +166,8 @@ write or call a PATH helper instead of re-deriving it in the parent),
 newer version of the installed wrapper before extract-and-run),
 `prefer-pipx` (Python CLI / PyPI apps install via pipx, not `pip --user` or apt `python3-<name>`),
 `recap-touched-hardware` (flash/use recaps name only hardware that was touched; do not inventory unused adjacent boards),
+`independent-path-cost-benefit` (map topology first; rate each independent path; a small conversion loss that buys reliability is worth it; same shape as expected-value for power and data flow),
+`ui-option-names` (on-device settings use Title Case with spaces; `Menu NN (Battery to Utility Voltage)` when numbering),
 `prefer-mempalace` (durable facts live in MemPalace; one HTTP hub; directory
 mines use `mempalace mine DIR --daemon`; harness skills/rules stay on disk;
 **this pack only**, not domain-only toolkits),
@@ -178,7 +181,7 @@ is the commit; later sessions query the palace first),
 has full drawers; the compact summary is not filing; PostCompact mines
 `compaction/INDEX.md` as a pointer only),
 `subagents-first` (spawn large work and nested discovery loops; parent runs one search command, including `$HOME` / two dirs, or one command piped into grep; hook `prefer-spawn-search` denies compound search or too many distinct grep/rg/find trees in 10 minutes (default 6); `list_dir` / Glob and same-tree repeats do not count; after a deny, spawn — serial tree-hops fill the window; agent-home plus general pack → `harness-rg`; every spawn uses `model-router`; dump-harvest is T2 effort high, not xhigh/Fable, not Haiku; Ollama overload may fall back to T1; reusable multi-grep diagnostics → helper script; several independent units → `agent-graphs`),
-`expected-value` (take an expensive action only with an edge; ledger is USD, tokens, wall-clock, context-window, and parent compaction; spawn value is parent context saved vs re-ingest),
+`expected-value` (take an expensive action only with an edge; ledger is USD, tokens, wall-clock, context-window, and parent compaction; spawn value is parent context saved vs re-ingest; independent path loads stay on `independent-path-cost-benefit`),
 `agent-graphs` (shape of multi-agent work: splitter, isolated workers, code nodes, blast-radius gate; inner retry is `loop-until-green`),
 `cups-custom-backend` (KDE Printers list is configured dests; last-seen discovery; `retry-job` holds jobs while the printer is off), etc.
 
@@ -193,7 +196,8 @@ vs repo-specific product work, then resolves `general_pack` from host
 (`mine` is a directory through the write daemon: `mempalace mine DIR --daemon`;
 stage under `~/.mempalace/staging/` with `--mode projects` when the hub unit
 uses `PrivateTmp`; replacements use `kg_supersede` so older drawers stay on
-the timeline), Tofu plan review,
+the timeline; three tests: know / source / changed; `source_drawer_id` on
+`kg_add`), Tofu plan review,
 local-vs-cloud routing (`model-router`, `skill-router`),
 expected-value spend gate (`expected-value`; USD, tokens, time, context-window on spawn),
 CUPS custom-backend persist (`cups-custom-backend`; KDE list vs Add, last-seen, retry-job),
@@ -215,7 +219,8 @@ system-flow dashboards (`system-flow-viz`, data-flow-path GIF with volume-scaled
 resume tailoring (`resume-tailor`, Markdown/XeLaTeX plus `md2pdf`),
 verification helpers such as `check-work` / `code-review`,
 a find-patch loop (`find-patch-loop`, then `bug-finder` / `bug-skeptic` /
-`bug-patcher`, queue CLI `find-patch-queue`),
+`bug-patcher`, queue CLI `find-patch-queue`; SIM card to MemPalace after
+`verified`),
 agent graphs (`agent-graphs`, then `loop-until-green` for the inner check;
 Grok workflow `agent-graph`),
 `decision-judge` (parent-as-judge, 2- or 4-advocate court),
@@ -239,7 +244,7 @@ stay on `thread-screenshots-*`),
 `unslop` (nine-pass anti-slop on an existing UI; CC-BY-4.0 inbound, credit required),
 `leftover-account-sessions` (own-device ADB privacy audit: IME, appops, XPL-EX overlay, KDE Connect trusted names),
 `formbook` (markdown-first court-filing templates; Typst/formbook analysis),
-`signal-backup-v2` (own-device Signal Android backup-v2: AEP decrypt of snapshot `main`/`metadata`/`files` list; one attachment later; PATH `signal-backup-v2`),
+`signal-backup-v2` (own-device Signal Android backup-v2: AEP decrypt, `--bodies` / `--chat-id`, `export-thread`, stream `pull-media-decrypt`, `export-html`; PATH `signal-backup-v2`),
 `k8s-control-plane-vpn` (close Kubernetes API/kubelet/etcd off the WAN; overlay VPN optional; hook `control-plane-exposure`),
 merged public skills (`grilling`, `wait-what`, `wayfinder`, `codebase-design`,
 `writing-for-agents`, `wizard`, `to-questionnaire`, `prototype`, `to-tickets`,

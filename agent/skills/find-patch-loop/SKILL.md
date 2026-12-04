@@ -37,7 +37,12 @@ produce-check-correct is **loop-until-green**.
 3. Operator (or the user) marks `confirmed` vs `wontfix`.
 4. One patcher per confirmed id.
 5. A **different** finder or skeptic re-runs the original repro. Only then `verified`.
-6. Repeat until two consecutive hunt rounds add nothing new, or the user stops.
+6. After `verified`, file a SIM card to MemPalace (repo wing/room, else
+   `personal` / `tools`): root cause; change and why; predicted vs observed;
+   files, domain, round. Unique phrase for later search. Pass
+   `source_drawer_id` on any `kg_add`. File regressions too. Keep older
+   cards. Do not file before `verified`.
+7. Repeat until two consecutive hunt rounds add nothing new, or the user stops.
 
 ## Parallelism
 
