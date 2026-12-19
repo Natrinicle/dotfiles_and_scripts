@@ -20,6 +20,7 @@ TypeScript generators that draw vector scenes, then a Vite editor at
 | Ask | Skill / tool |
 |-----|----------------|
 | Code-driven vector animation / explainer | **this skill** |
+| Python math / diagram animation | **manim** |
 | CSS/HTML motion, view transitions, popover | **modern-web-guidance** |
 | Labeled systems and data-flow GIFs | **system-flow-viz** |
 | Print landscape PDF | **illustrated-brochure** |

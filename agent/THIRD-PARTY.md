@@ -227,6 +227,29 @@ clone. Credit required; story videos carry `unslop by @heydamir`.
 Distinct from `frontend-design` (new-UI identity). Clone:
 `{HOME}/repos/external/unslop`.
 
+## affectui (MIT)
+
+- Upstream: https://github.com/flohoeller/affectui
+- Snapshot: `1fef27176b74ae2e7791e5a1a4db83c777201dff` (2026-12-19)
+- Copyright: Copyright (c) 2026 Florian Höller (adfects)
+- License: MIT (copy in `agent/skills/affectui/LICENSE`)
+
+Packed skill: `affectui` (pack-adapted `SKILL.md`, `INSTRUCTIONS.md`,
+checklist, examples, `theming.md`, `references/catalog.md`). Item prop
+docs (`references/items/`, 530 files) stay in the read-only clone
+`{HOME}/repos/external/affectui`. Pro items and Pro skills need the
+user's `AFFECTUI_TOKEN`; never print or commit it. Do not reconstruct
+Pro source. Distinct from `frontend-design` (new-UI identity) and
+`classic-ui-reskin`.
+
+## Manim Community (MIT, original pack prose)
+
+- Upstream: https://github.com/ManimCommunity/manim
+- License: MIT
+- Packed skill: `manim` is original pack prose (same shape as
+  `motion-canvas`). Do **not** vendor the monorepo. Install with
+  `uv tool install manim` or `pipx install manim` when the user named it.
+
 ## Not packed (license, telemetry, or dump)
 
 - HyperFrames (`heygen-com/hyperframes`, Apache-2.0) — palace-only.
@@ -235,13 +258,18 @@ Distinct from `frontend-design` (new-UI identity). Clone:
   `{HOME}/repos/external/hyperframes`; do not invoke those skill dirs.
 - Hallmark (`Nutlope/hallmark`, MIT) — palace-only until Together AI
   (`TOGETHER_API_KEY`) is proven local-only.
-- Remotion License (`remotion-dev/remotion`) — source-available, not OSI.
+- Remotion License (`remotion-dev/remotion`, `remotion-dev/skills`) —
+  source-available, not OSI. Do not pack the 14 agent skills.
 - GPL-3.0: ComfyUI, mcp-for-blender. Skip so this pack stays LGPL-shaped
   (Apache-2.0 inbound already present; treat outbound as LGPLv3-compatible).
 - open-design 566-file `SKILL.md` dump — skip like NVIDIA's 501.
 - Libraries already present or not skills: three.js, lottie-web, rembg
   (flipper-ir-library pins birefnet-general), Real-ESRGAN, Excalidraw app,
-  mg-styles-15 (no `SKILL.md`).
+  mg-styles-15 (no `SKILL.md`). maxinspo 2026-12-18 animation roundup
+  libraries (anime, Motion, Two.js, Konva, TweenJS, LUME, gifenc, Shifty,
+  Ola) stay index-only; `gifenc` is named from `code-drawn-media`.
+  `motiondivision/motion` `.agents/skills` is shadcn `improve`/`fix`, not
+  the Motion API.
 
 ## Routing
 

@@ -36,7 +36,7 @@ out of exports via `${HOME}` / `{...}` placeholders.
 ├── share/                         # Optional unit files / non-PATH assets
 ├── agent/                         # Shared Claude + Grok pack
 │   ├── rules/                     # 52 rules → ~/.claude/rules + ~/.grok/rules
-│   ├── skills/                    # 154 skills → ~/.claude/skills + ~/.grok/skills
+│   ├── skills/                    # 156 skills → ~/.claude/skills + ~/.grok/skills
 │   ├── agents/                    # 10 EGM personas → ~/.claude/agents + ~/.grok/agents
 │   ├── resources/                 # shared checklists + EGM docs → ~/.claude/resources
 │   ├── hooks/                     # spawn-subagent-local-pin.py, retarget-grok-plugin-symlinks.py, prefer-spawn-search.py, mempalace-postcompact-index.py, control-plane-exposure.py, sync-from-claude.sh, inject-global-memory.sh (register in settings.json)
@@ -242,6 +242,8 @@ stay on `thread-screenshots-*`),
 `papercraft` (three.js paper reconstruction; MIT inbound; printable 2D fold-outs stay on `fold-out-coloring-page`),
 `anidoodle` (32-style canvas doodle engine; Apache-2.0 inbound; engine stays in the clone),
 `unslop` (nine-pass anti-slop on an existing UI; CC-BY-4.0 inbound, credit required),
+`affectui` (agent/chat/SaaS React components; MIT inbound; item docs stay in the clone; Pro token never packed),
+`manim` (Python math animation; original pack prose, MIT Manim Community; monorepo not vendored),
 `leftover-account-sessions` (own-device ADB privacy audit: IME, appops, XPL-EX overlay, KDE Connect trusted names),
 `formbook` (markdown-first court-filing templates; Typst/formbook analysis),
 `signal-backup-v2` (own-device Signal Android backup-v2: AEP decrypt, `--bodies` / `--chat-id`, `export-thread`, stream `pull-media-decrypt`, `export-html`; PATH `signal-backup-v2`),

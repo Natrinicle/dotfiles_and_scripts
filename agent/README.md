@@ -14,7 +14,7 @@ Counts and layout match the root `README.md` and `toolkit.yaml`.
   `toolkit-residual-identity`,
   `expected-value`, `agent-graphs`, `cups-custom-backend`, `mempalace-compact-filing`,
   `claim-source-check`, `keepassxc-credentials`, `skill-composition` (merged-skill routing).
-- **Skills** (154) covering packaging, scanners, PII detection, MemPalace,
+- **Skills** (156) covering packaging, scanners, PII detection, MemPalace,
   Flipper IR, compiled-app unpack, forensic cores plus thin server companions,
   expected-value spend gate, agent graphs (`agent-graphs` / `loop-until-green`),
   clean-room reconstruct (`clean-room-reconstruct`),
@@ -27,6 +27,7 @@ Counts and layout match the root `README.md` and `toolkit.yaml`.
   `obsidian-*`, `modern-web-guidance`, `chrome-extensions`, `motion-canvas`,
   `code-drawn-media`, `design-inspiration`, `shrink-anything`,
   `vendor-skill-catalogs`, `papercraft`, `anidoodle`, `unslop`,
+  `affectui`, `manim`,
   `travel-aware-event-reminders`,
   and others — see `THIRD-PARTY.md`),
   and workflow helpers.
@@ -35,12 +36,13 @@ Counts and layout match the root `README.md` and `toolkit.yaml`.
 - **Resources** — shared checklists and EGM document standards in
   `agent/resources/` → `{AGENT_HOME}/resources/`.
 - **Third-party notices** — `THIRD-PARTY.md` (MIT inbound including
-  papercraft; Apache-2.0 EGM + Chrome Modern Web Guidance + anidoodle
+  papercraft + affectui; Apache-2.0 EGM + Chrome Modern Web Guidance + anidoodle
   with NOTICE; CC-BY-4.0 unslop with author credit; Motion Canvas MIT
-  clone only, ffmpeg exporter stays out; shrink-anything MIT clone +
+  clone only, ffmpeg exporter stays out; Manim original pack prose;
+  shrink-anything MIT clone +
   skill, CLI not packed; Anthropic skills clone Apache-2.0, xlsx body
   in MemPalace, scripts stay in the clone). GPL-3.0 and Remotion License
-  inbound are skipped.
+  inbound (`remotion-dev/remotion`, `remotion-dev/skills`) are skipped.
 - **Hooks** — `agent/hooks/` copies into `{AGENT_HOME}/hooks/`. Register in
   host `settings.json` (see `hooks/README.md`). Includes
   `control-plane-exposure.py` and `prefer-spawn-search.py`, plus two

@@ -95,13 +95,15 @@ unrelated media or artifact kinds.
     search/retrieve; offline `guides/**/<id>.md`). **chrome-extensions**
     for Manifest V3 extension builds and Chrome Web Store listing files.
     **motion-canvas** for TypeScript generator vector animations
-    (`makeScene2D`, Vite editor). CSS view transitions stay on
+    (`makeScene2D`, Vite editor). **manim** for Python mathematical
+    animations (`Scene`, `construct`). CSS view transitions stay on
     modern-web-guidance. Labeled system-flow GIFs stay on
     **system-flow-viz**. Print PDFs stay on **illustrated-brochure**.
     Unlabeled generated video stays on **imagine**. Code-drawn
     JS/Python frame video, one-file three.js games, and floor-plan
-    walkthroughs stay on **code-drawn-media**. Do not vendor
-    `@motion-canvas/ffmpeg` (GPLv3) into a toolkit.
+    walkthroughs stay on **code-drawn-media**. JS GIF encode may use
+    `gifenc`. Do not vendor `@motion-canvas/ffmpeg` (GPLv3) into a
+    toolkit. Do not pack `remotion-dev/skills` (Remotion License).
 18. **Desktop window vs webpage vs thread evidence** → **screenshot**
     dispatcher, then **screenshot-window** (KWin CaptureWindow, no
     activate, `/tmp/agent-screenshots`) or **screenshot-webpage**
@@ -136,13 +138,15 @@ unrelated media or artifact kinds.
     `${HOME}/repos/external/<repo>`. Cherry-pick into `general_pack` like
     other THIRD-PARTY inbound. Bundled docx/pdf/pptx stay those skills.
 24. **Papercraft vs fold-out vs anidoodle vs code-drawn-media vs unslop vs
-    frontend-design.** Printable 2D coloring sheets →
+    frontend-design vs affectui.** Printable 2D coloring sheets →
     `fold-out-coloring-page`. Folded-paper 3D reconstruction → `papercraft`.
     32-style doodle videos → `anidoodle`. Generic canvas/ffmpeg clips →
-    `code-drawn-media`. New UI identity → `frontend-design`. Nine-pass
+    `code-drawn-media`. New UI identity → `frontend-design`. Agent/chat/SaaS
+    React components → `affectui`. Nine-pass
     anti-slop on an existing surface → `unslop`. Catalog dumps stay in
     `vendor-skill-catalogs` / palace; do not dual-load palace and disk
-    copies of the same SKILL.md.
+    copies of the same SKILL.md. Do not vendor affectUI
+    `references/items/` or reconstruct Pro source.
 25. **Signal Android backup-v2 / AEP / SignalBackups** → **signal-backup-v2**.
     PATH `signal-backup-v2`. v1 single `.backup` SQLCipher stays on
     signalbackup-tools. Signal APK unpack stays on

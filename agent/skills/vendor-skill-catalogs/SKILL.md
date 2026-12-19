@@ -55,7 +55,26 @@ Palace-only (do not invoke as host skills):
 
 The 15-repo dump index stays `woodxbt-fable-roundup`.
 
-Daily overlap hosts stay on disk: `fold-out-coloring-page`, `code-drawn-media`, `motion-canvas`, `frontend-design`. There is no `artifacts/` directory on this host; inbound dumps stay behind this dispatcher. HyperFrames clone `.agents` / `.claude` trees are in grok `[skills] ignore`.
+Daily overlap hosts stay on disk: `fold-out-coloring-page`, `code-drawn-media`, `motion-canvas`, `manim`, `frontend-design`, `affectui`. There is no `artifacts/` directory on this host; inbound dumps stay behind this dispatcher. HyperFrames clone `.agents` / `.claude` trees are in grok `[skills] ignore`.
+
+## Inbound animation repos (maxinspo roundup, packed 2026-12-19)
+
+Index unique phrase: `maxinspo animation 14 repos affectui remotion skills 2026-12-18`
+
+| Task | Invoke | Palace unique phrase | Clone / notes |
+|------|--------|----------------------|---------------|
+| Agent/chat/SaaS React components (shadcn registry) | `affectui` | `affectui React agent UI skill 2026-12-19` | `${HOME}/repos/external/affectui` MIT; item docs stay in clone |
+| Python math / diagram video | `manim` | `Manim Community MIT uv tool Scene construct 2026-12-19` | original pack prose; do not vendor the monorepo |
+
+Palace-only / skip pack:
+
+| Task | Why | Palace unique phrase |
+|------|-----|----------------------|
+| remotion-dev/skills (14 skills) | Remotion License, non-OSI | `remotion-dev skills skip pack Remotion License 2026-12-19` |
+| motiondivision/motion `.agents/skills` | shadcn `improve`/`fix`, not Motion API | keep skip |
+| lottie-web, anime, two.js, konva, TweenJS, lume, gifenc, shifty, ola | libraries, no SKILL.md | index in maxinspo roundup drawer |
+
+gifenc is named from **code-drawn-media** when the deliverable is a JS-encoded GIF. Web page motion (anime, Motion, Lottie, Konva, Two.js, LUME, Ola, Shifty, TweenJS) stays on **modern-web-guidance**. Motion Canvas stays on **motion-canvas**.
 
 ## xlsx run
 
@@ -75,5 +94,6 @@ Index drawer (name + one-line) per repo. Full `SKILL.md` drawer only for a skill
 - Copy catalog dumps into `{AGENT_HOME}/skills` or invent `{HOME}/repos/{skill}-toolkit`
 - Mine NVIDIA's 501 `SKILL.md` files or open-design's 566-file dump
 - Dual-load a palace body as the live skill when a packed `SKILL.md` exists
-- Pack Remotion (non-OSI), GPL-3.0 (ComfyUI, mcp-for-blender), HyperFrames Pro reverse, or Hallmark until Together AI is proven local-only
-- Put the nine vendor *catalog dumps* or the woodxbt 15-repo dump in the packed-skill table above; those indexes stay `vendor-skill-catalogs` / `woodxbt-fable-roundup`
+- Pack Remotion (non-OSI), `remotion-dev/skills`, GPL-3.0 (ComfyUI, mcp-for-blender), HyperFrames Pro reverse, or Hallmark until Together AI is proven local-only
+- Put the nine vendor *catalog dumps*, the woodxbt 15-repo dump, or the maxinspo 14-repo dump in the packed-skill table above; those indexes stay `vendor-skill-catalogs` / `woodxbt-fable-roundup` / `maxinspo-animation-roundup`
+- Vendor affectUI `references/items/` (530 files) or reconstruct Pro source

@@ -23,6 +23,8 @@ Keep the first ask short.
 | Short film whose frames are a function of time | **this skill** (Playwright + ffmpeg) |
 | Browser 3D tour from a floor plan + photos | **this skill** |
 | TypeScript vector explainer / `makeScene2D` | **motion-canvas** |
+| Python math / diagram animation | **manim** |
+| Animated GIF from code frames (JS) | **this skill** plus `gifenc` (`mattdesl/gifenc`, MIT) |
 | Labeled systems and data-flow GIFs | **system-flow-viz** |
 | Unlabeled generated clip or still | **imagine** |
 | Print landscape PDF | **illustrated-brochure** |

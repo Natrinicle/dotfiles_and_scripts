@@ -71,8 +71,12 @@ names it. Do not `mempalace sync` in a way that prunes those drawers.
 | Vendor GitHub skill catalogs / palace-backed xlsx | skill `vendor-skill-catalogs`; palace `vendor skill catalogs anthropics vercel huggingface openai NVIDIA cloudflare microsoft awslabs 2026-11-29` / `anthropics skills xlsx spreadsheet 2026-11-29` |
 | Woodxbt Fable animation GitHub roundup | palace `woodxbt Fable animation 15 repos anidoodle papercraft hyperframes 2026-11-28` |
 | plusxbt 8-repo agent memory roundup | palace `plusxbt 8-repo agent memory roundup 2128091185239486842 2026-12-02`; cherry-pick into host MemPalace; do not install a second memory stack |
+| maxinspo 14-repo animation roundup | palace `maxinspo animation 14 repos affectui remotion skills 2026-12-18` |
 | Packed papercraft / anidoodle / unslop (provenance) | palace `papercraft three.js paper reconstruction skill 2026-11-29` / `anidoodle 32-style canvas doodle engine skill 2026-11-29` / `unslop anti-AI UI craft nine-pass skill 2026-11-29`; invoke the host skills, do not dual-load |
+| Packed affectui (provenance) | palace `affectui React agent UI skill 2026-12-19`; invoke the host skill, item docs stay in `{HOME}/repos/external/affectui` |
+| Manim Community (original pack prose) | palace `Manim Community MIT uv tool Scene construct 2026-12-19`; skill `manim` |
 | Hallmark / HyperFrames skip (palace-only) | palace `hallmark Together AI skip pack 2026-11-30` / `hyperframes telemetry Pro reverse skip pack 2026-11-30` |
+| remotion-dev/skills skip | palace `remotion-dev skills skip pack Remotion License 2026-12-19` |
 | Woodxbt packed-skill LGPL policy | palace `woodxbt packed papercraft anidoodle unslop LGPL 2026-11-30` |
 | On-device / in-app option names | rule `ui-option-names`; palace `Menu NN Title Case UI option names spaces not hyphens 2026-11-29` |
 | Packaging a toolkit | `toolkit-homes.md`; classify first; rule `toolkit-residual-identity` (host denylist, never pack real names) |
