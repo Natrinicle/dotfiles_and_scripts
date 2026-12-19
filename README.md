@@ -36,7 +36,7 @@ out of exports via `${HOME}` / `{...}` placeholders.
 ├── share/                         # Optional unit files / non-PATH assets
 ├── agent/                         # Shared Claude + Grok pack
 │   ├── rules/                     # 52 rules → ~/.claude/rules + ~/.grok/rules
-│   ├── skills/                    # 156 skills → ~/.claude/skills + ~/.grok/skills
+│   ├── skills/                    # 157 skills → ~/.claude/skills + ~/.grok/skills
 │   ├── agents/                    # 10 EGM personas → ~/.claude/agents + ~/.grok/agents
 │   ├── resources/                 # shared checklists + EGM docs → ~/.claude/resources
 │   ├── hooks/                     # spawn-subagent-local-pin.py, retarget-grok-plugin-symlinks.py, prefer-spawn-search.py, mempalace-postcompact-index.py, control-plane-exposure.py, sync-from-claude.sh, inject-global-memory.sh (register in settings.json)
@@ -244,6 +244,7 @@ stay on `thread-screenshots-*`),
 `unslop` (nine-pass anti-slop on an existing UI; CC-BY-4.0 inbound, credit required),
 `affectui` (agent/chat/SaaS React components; MIT inbound; item docs stay in the clone; Pro token never packed),
 `manim` (Python math animation; original pack prose, MIT Manim Community; monorepo not vendored),
+`ui-moments` (guanmo-ai UI Moments CSS/HTML micro-interactions; original pack prose, MIT clone; gallery stays in `{HOME}/repos/external/ui-moments`; packed demo `agent/skills/ui-moments/examples/demo.html`),
 `leftover-account-sessions` (own-device ADB privacy audit: IME, appops, XPL-EX overlay, KDE Connect trusted names),
 `formbook` (markdown-first court-filing templates; Typst/formbook analysis),
 `signal-backup-v2` (own-device Signal Android backup-v2: AEP decrypt, `--bodies` / `--chat-id`, `export-thread`, stream `pull-media-decrypt`, `export-html`; PATH `signal-backup-v2`),
@@ -296,6 +297,19 @@ to test them against personally. You might need to iterate a few times and PRs
 are definitely welcome!
 
 See `agent/examples/EXCLUDED.md` for large or non-portable items left out of this pack.
+
+## Demos
+
+Packed examples you can open without vendoring upstream galleries:
+
+| Skill | Demo |
+|-------|------|
+| **ui-moments** | `agent/skills/ui-moments/examples/demo.html` — six original CSS/HTML cards (Cross Orbit, Tide Switch, Spark Mark, Arc Trail, Play Split, Ripple Pad). Open as `file:` or `python3 -m http.server 5177 --bind 127.0.0.1` from that `examples/` directory. Pair with **modern-web-guidance**. |
+| **affectui** | Packed `agent/skills/affectui/example-ai-chat.md`, `example-agent-run.md`, `example-approvals.md`. Live Free catalog: `https://www.affectui.com/components/<slug>`. Item prop docs stay in the clone. |
+| **manim** | Skill smoke: write a local `Scene` and `manim -pql square_to_circle.py SquareToCircle`. The Community monorepo is not packed. |
+| **system-flow-viz** | Preview GIF `agent/skills/system-flow-viz/docs/compose-stack.gif`. |
+
+The UI Moments MIT gallery stays in `{HOME}/repos/external/ui-moments`. Do not copy `gallery/` into this pack.
 
 ## Placeholders
 

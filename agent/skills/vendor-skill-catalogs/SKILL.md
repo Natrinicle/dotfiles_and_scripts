@@ -55,7 +55,7 @@ Palace-only (do not invoke as host skills):
 
 The 15-repo dump index stays `woodxbt-fable-roundup`.
 
-Daily overlap hosts stay on disk: `fold-out-coloring-page`, `code-drawn-media`, `motion-canvas`, `manim`, `frontend-design`, `affectui`. There is no `artifacts/` directory on this host; inbound dumps stay behind this dispatcher. HyperFrames clone `.agents` / `.claude` trees are in grok `[skills] ignore`.
+Daily overlap hosts stay on disk: `fold-out-coloring-page`, `code-drawn-media`, `motion-canvas`, `manim`, `ui-moments`, `frontend-design`, `affectui`. There is no `artifacts/` directory on this host; inbound dumps stay behind this dispatcher. HyperFrames clone `.agents` / `.claude` trees are in grok `[skills] ignore`.
 
 ## Inbound animation repos (maxinspo roundup, packed 2026-12-19)
 
@@ -65,6 +65,7 @@ Index unique phrase: `maxinspo animation 14 repos affectui remotion skills 2026-
 |------|--------|----------------------|---------------|
 | Agent/chat/SaaS React components (shadcn registry) | `affectui` | `affectui React agent UI skill 2026-12-19` | `${HOME}/repos/external/affectui` MIT; item docs stay in clone |
 | Python math / diagram video | `manim` | `Manim Community MIT uv tool Scene construct 2026-12-19` | original pack prose; do not vendor the monorepo |
+| UI Moments CSS/HTML micro-interactions | `ui-moments` | `ui-moments guanmo-ai MIT originals loaders orbit-pair 2026-12-19` | `${HOME}/repos/external/ui-moments` MIT; gallery stays in clone; packed demo `examples/demo.html` |
 
 Palace-only / skip pack:
 

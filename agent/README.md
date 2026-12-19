@@ -14,7 +14,7 @@ Counts and layout match the root `README.md` and `toolkit.yaml`.
   `toolkit-residual-identity`,
   `expected-value`, `agent-graphs`, `cups-custom-backend`, `mempalace-compact-filing`,
   `claim-source-check`, `keepassxc-credentials`, `skill-composition` (merged-skill routing).
-- **Skills** (156) covering packaging, scanners, PII detection, MemPalace,
+- **Skills** (157) covering packaging, scanners, PII detection, MemPalace,
   Flipper IR, compiled-app unpack, forensic cores plus thin server companions,
   expected-value spend gate, agent graphs (`agent-graphs` / `loop-until-green`),
   clean-room reconstruct (`clean-room-reconstruct`),
@@ -27,7 +27,7 @@ Counts and layout match the root `README.md` and `toolkit.yaml`.
   `obsidian-*`, `modern-web-guidance`, `chrome-extensions`, `motion-canvas`,
   `code-drawn-media`, `design-inspiration`, `shrink-anything`,
   `vendor-skill-catalogs`, `papercraft`, `anidoodle`, `unslop`,
-  `affectui`, `manim`,
+  `affectui`, `manim`, `ui-moments`,
   `travel-aware-event-reminders`,
   and others — see `THIRD-PARTY.md`),
   and workflow helpers.
@@ -39,6 +39,8 @@ Counts and layout match the root `README.md` and `toolkit.yaml`.
   papercraft + affectui; Apache-2.0 EGM + Chrome Modern Web Guidance + anidoodle
   with NOTICE; CC-BY-4.0 unslop with author credit; Motion Canvas MIT
   clone only, ffmpeg exporter stays out; Manim original pack prose;
+  UI Moments original pack prose, MIT clone not vendored, packed demo
+  `skills/ui-moments/examples/demo.html`;
   shrink-anything MIT clone +
   skill, CLI not packed; Anthropic skills clone Apache-2.0, xlsx body
   in MemPalace, scripts stay in the clone). GPL-3.0 and Remotion License
@@ -57,6 +59,13 @@ Counts and layout match the root `README.md` and `toolkit.yaml`.
 `court-case-monitor`, product bootcamps, and host-only k8s/ops skills
 (CNI, PVC, Helm, …) stay out of this pack. Generic
 `k8s-control-plane-vpn` is packed. See `examples/EXCLUDED.md`.
+
+## Demos
+
+- **ui-moments** — `skills/ui-moments/examples/demo.html` (original grain; `file:` or loopback HTTP from that directory).
+- **affectui** — `skills/affectui/example-ai-chat.md`, `example-agent-run.md`, `example-approvals.md`; live Free catalog at affectui.com.
+- **manim** — local `Scene` smoke in the skill (`manim -pql`); monorepo not vendored.
+- **system-flow-viz** — `skills/system-flow-viz/docs/compose-stack.gif`.
 
 ## Install
 

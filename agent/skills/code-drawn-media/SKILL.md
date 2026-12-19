@@ -24,6 +24,7 @@ Keep the first ask short.
 | Browser 3D tour from a floor plan + photos | **this skill** |
 | TypeScript vector explainer / `makeScene2D` | **motion-canvas** |
 | Python math / diagram animation | **manim** |
+| UI Moments-style CSS/HTML micro-interaction | **ui-moments** |
 | Animated GIF from code frames (JS) | **this skill** plus `gifenc` (`mattdesl/gifenc`, MIT) |
 | Labeled systems and data-flow GIFs | **system-flow-viz** |
 | Unlabeled generated clip or still | **imagine** |

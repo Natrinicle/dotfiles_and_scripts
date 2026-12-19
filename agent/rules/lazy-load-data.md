@@ -75,6 +75,7 @@ names it. Do not `mempalace sync` in a way that prunes those drawers.
 | Packed papercraft / anidoodle / unslop (provenance) | palace `papercraft three.js paper reconstruction skill 2026-11-29` / `anidoodle 32-style canvas doodle engine skill 2026-11-29` / `unslop anti-AI UI craft nine-pass skill 2026-11-29`; invoke the host skills, do not dual-load |
 | Packed affectui (provenance) | palace `affectui React agent UI skill 2026-12-19`; invoke the host skill, item docs stay in `{HOME}/repos/external/affectui` |
 | Manim Community (original pack prose) | palace `Manim Community MIT uv tool Scene construct 2026-12-19`; skill `manim` |
+| UI Moments gallery (original pack prose; clone is reach) | palace `ui-moments guanmo-ai MIT originals loaders orbit-pair 2026-12-19`; skill `ui-moments`; packed demo `agent/skills/ui-moments/examples/demo.html`; clone `{HOME}/repos/external/ui-moments` |
 | Hallmark / HyperFrames skip (palace-only) | palace `hallmark Together AI skip pack 2026-11-30` / `hyperframes telemetry Pro reverse skip pack 2026-11-30` |
 | remotion-dev/skills skip | palace `remotion-dev skills skip pack Remotion License 2026-12-19` |
 | Woodxbt packed-skill LGPL policy | palace `woodxbt packed papercraft anidoodle unslop LGPL 2026-11-30` |

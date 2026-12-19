@@ -249,6 +249,20 @@ Pro source. Distinct from `frontend-design` (new-UI identity) and
 - Packed skill: `manim` is original pack prose (same shape as
   `motion-canvas`). Do **not** vendor the monorepo. Install with
   `uv tool install manim` or `pipx install manim` when the user named it.
+  Smoke demo is a local `Scene` (`manim -pql`); the monorepo is not packed.
+
+## UI Moments (MIT, original pack prose)
+
+- Upstream: https://github.com/guanmo-ai/ui-moments
+- Snapshot: `a82d4693aa965034e676f0abf3bd4fcbdac8243c` (2026-11-28)
+- Copyright: Copyright (c) 2026 guanmo-ai
+- License: MIT (clone `LICENSE`; third-party featured examples keep
+  `CREDITS.md`)
+- Packed skill: `ui-moments` is original pack prose. The gallery stays
+  in the read-only clone `{HOME}/repos/external/ui-moments`. Do **not**
+  vendor `gallery/`. CSS platform APIs stay on `modern-web-guidance`.
+  Packed demo: `agent/skills/ui-moments/examples/demo.html` (original
+  motion; open as `file:` or serve that `examples/` directory).
 
 ## Not packed (license, telemetry, or dump)
 

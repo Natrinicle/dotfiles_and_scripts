@@ -22,6 +22,7 @@ vendored SKILL.md.
 | Python math / diagram animation | **this skill** |
 | TypeScript vector explainer / `makeScene2D` | **motion-canvas** |
 | CSS/HTML motion, view transitions | **modern-web-guidance** |
+| UI Moments-style CSS/HTML micro-interaction | **ui-moments** |
 | One-file three.js / JS-Python `f(t)` frames | **code-drawn-media** |
 | Labeled systems and data-flow GIFs | **system-flow-viz** |
 | Unlabeled generated clip | **imagine** `reference_to_video` |

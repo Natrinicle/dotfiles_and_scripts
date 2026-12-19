@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UI Moments grain · demo</title>
+  <meta name="description" content="Standalone demo of original CSS/HTML micro-interactions in the UI Moments gallery grain.">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content =
+        localStorage.getItem("color-scheme") ?? "light dark";
+    } catch {}
+  </script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --page: #fafafa;
+      --surface: #f2f2f3;
+      --raised: #fff;
+      --ink: #18181b;
+      --muted: #6b6b72;
+      --rail: rgb(24 24 27 / .11);
+      --line: rgb(24 24 27 / .09);
+      --accent: #18181b;
+      --on-accent: #fafafa;
+      --accent-soft: rgb(24 24 27 / .07);
+      --shadow: 0 1px 2px rgb(0 0 0 / .1), 0 6px 18px rgb(0 0 0 / .07);
+      --spring: cubic-bezier(.3, 1.45, .5, 1);
+      --ease: cubic-bezier(.16, 1, .3, 1);
+      --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --page: #0b0b0c;
+        --surface: #161618;
+        --raised: #232326;
+        --ink: #fafafa;
+        --muted: #9a9aa1;
+        --rail: rgb(250 250 250 / .13);
+        --line: rgb(250 250 250 / .09);
+        --accent: #fafafa;
+        --on-accent: #0b0b0c;
+        --accent-soft: rgb(250 250 250 / .09);
+        --shadow: 0 1px 2px rgb(0 0 0 / .5), 0 8px 24px rgb(0 0 0 / .35);
+      }
+    }
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --page: light-dark(#fafafa, #0b0b0c);
+        --surface: light-dark(#f2f2f3, #161618);
+        --raised: light-dark(#fff, #232326);
+        --ink: light-dark(#18181b, #fafafa);
+        --muted: light-dark(#6b6b72, #9a9aa1);
+        --rail: light-dark(rgb(24 24 27 / .11), rgb(250 250 250 / .13));
+        --line: light-dark(rgb(24 24 27 / .09), rgb(250 250 250 / .09));
+        --accent: light-dark(#18181b, #fafafa);
+        --on-accent: light-dark(#fafafa, #0b0b0c);
+        --accent-soft: light-dark(rgb(24 24 27 / .07), rgb(250 250 250 / .09));
+        --shadow: light-dark(0 6px 18px rgb(0 0 0 / .08), 0 8px 24px rgb(0 0 0 / .35));
+      }
+    }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+      --page: #0b0b0c; --surface: #161618; --raised: #232326; --ink: #fafafa;
+      --muted: #9a9aa1; --rail: rgb(250 250 250 / .13); --line: rgb(250 250 250 / .09);
+      --accent: #fafafa; --on-accent: #0b0b0c; --accent-soft: rgb(250 250 250 / .09);
+      --shadow: 0 1px 2px rgb(0 0 0 / .5), 0 8px 24px rgb(0 0 0 / .35);
+    }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) {
+      --page: #fafafa; --surface: #f2f2f3; --raised: #fff; --ink: #18181b;
+      --muted: #6b6b72; --rail: rgb(24 24 27 / .11); --line: rgb(24 24 27 / .09);
+      --accent: #18181b; --on-accent: #fafafa; --accent-soft: rgb(24 24 27 / .07);
+      --shadow: 0 1px 2px rgb(0 0 0 / .1), 0 6px 18px rgb(0 0 0 / .07);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--page); color: var(--ink); font: 400 14px/1.6 var(--font); }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+    .page { max-width: 1040px; padding: 0 28px; margin-inline: auto; }
+    .masthead { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 24px; font-size: 12px; color: var(--muted); }
+    .masthead nav { display: flex; align-items: center; gap: 8px; }
+    .brand { color: var(--ink); font-size: 13px; font-weight: 700; }
+    .tool {
+      min-height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 9px;
+      background: none; color: var(--muted);
+    }
+    .tool:hover { color: var(--ink); }
+    .intro { margin: clamp(40px, 8vh, 80px) 0 26px; }
+    .intro p:first-child { margin: 0 0 8px; font: 500 11px/1.4 ui-monospace, monospace; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(28px, 5vw, 42px); letter-spacing: -.05em; line-height: 1.1; font-weight: 680; }
+    .intro p:last-child { margin: 12px 0 0; max-width: 38em; color: var(--muted); }
+
+    .samples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 720px) { .samples { grid-template-columns: 1fr; } }
+    .sample { min-width: 0; }
+    .stage {
+      position: relative; display: grid; place-items: center; height: 220px;
+      border-radius: 22px; background: var(--surface); overflow: hidden;
+    }
+    .caption { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 11px 4px 0; }
+    .caption h2 { margin: 0; font-size: 14px; line-height: 1.4; font-weight: 650; }
+    .caption p, .credit { margin: 0; font-size: 12px; color: var(--muted); }
+    .credit { margin: 40px 0 28px; padding-top: 18px; border-top: 1px solid var(--line); }
+
+    html[data-motion="paused"] .cross-a,
+    html[data-motion="paused"] .cross-b,
+    html[data-motion="paused"] .signal i { animation: none; }
+    html[data-motion="paused"] progress.arc { animation: none; }
+
+    /* Cross Orbit */
+    .cross { position: relative; width: 88px; height: 88px; }
+    .cross-ring { position: absolute; inset: 0; border: 2px solid var(--rail); border-radius: 50%; }
+    .cross-a, .cross-b { position: absolute; inset: 0; }
+    .cross-b { transform: rotate(.5turn); }
+    .cross-a::before, .cross-b::before {
+      position: absolute; top: 0; left: 50%; width: 12px; height: 12px; margin-left: -6px;
+      content: ""; border-radius: 50%; background: var(--accent);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      html:not([data-motion="paused"]) .cross-a { animation: cross-turn 2.4s cubic-bezier(.45,.05,.55,.95) infinite; }
+      html:not([data-motion="paused"]) .cross-b { animation: cross-turn 2.4s cubic-bezier(.45,.05,.55,.95) infinite reverse; }
+      html:not([data-motion="paused"]) .cross-a::before { animation: cross-scale 1.2s ease-in-out infinite; }
+    }
+    @keyframes cross-turn { to { transform: rotate(1turn); } }
+    @keyframes cross-scale { 50% { transform: scale(.45); } }
+
+    /* Tide Switch */
+    .tide {
+      appearance: none; width: 84px; height: 46px; margin: 0; padding: 0; border: 0;
+      border-radius: 23px; background: var(--rail); position: relative; cursor: pointer;
+      accent-color: var(--accent);
+    }
+    .tide::before {
+      position: absolute; inset: 0; content: ""; border-radius: inherit;
+      background: var(--accent); clip-path: inset(100% 0 0 0); transition: clip-path .45s var(--ease);
+    }
+    .tide::after {
+      position: absolute; top: 5px; left: 5px; width: 36px; height: 36px; content: "";
+      border-radius: 18px; background: var(--raised); box-shadow: var(--shadow);
+      transition: translate .48s var(--spring);
+    }
+    .tide:checked::before { clip-path: inset(0 0 0 0); }
+    .tide:checked::after { translate: 38px 0; }
+    .tide:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+    /* Spark Mark */
+    .mark {
+      position: relative; width: 56px; height: 56px; border: 0; border-radius: 50%;
+      background: var(--raised); box-shadow: var(--shadow); color: var(--ink);
+    }
+    .mark svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+    .mark[aria-pressed="true"] svg { fill: var(--accent); stroke: var(--accent); }
+    .mark .sparks { position: absolute; inset: 0; pointer-events: none; }
+    .mark .sparks i {
+      position: absolute; top: 50%; left: 50%; width: 5px; height: 5px; margin: -2.5px;
+      border-radius: 50%; background: var(--accent); opacity: 0;
+    }
+    .mark.is-burst .sparks i { animation: spark .5s var(--ease) both; }
+    .mark.is-burst .sparks i:nth-child(1) { --dx: 0; --dy: -28; }
+    .mark.is-burst .sparks i:nth-child(2) { --dx: 20; --dy: -20; animation-delay: .04s; }
+    .mark.is-burst .sparks i:nth-child(3) { --dx: 28; --dy: 0; animation-delay: .08s; }
+    .mark.is-burst .sparks i:nth-child(4) { --dx: 20; --dy: 20; animation-delay: .05s; }
+    .mark.is-burst .sparks i:nth-child(5) { --dx: 0; --dy: 28; animation-delay: .02s; }
+    .mark.is-burst .sparks i:nth-child(6) { --dx: -20; --dy: 20; animation-delay: .07s; }
+    .mark.is-burst .sparks i:nth-child(7) { --dx: -28; --dy: 0; animation-delay: .03s; }
+    .mark.is-burst .sparks i:nth-child(8) { --dx: -20; --dy: -20; animation-delay: .06s; }
+    @media (prefers-reduced-motion: reduce) {
+      .mark.is-burst .sparks i { animation: none; opacity: 0; }
+    }
+    @keyframes spark {
+      0% { opacity: 1; transform: translate(0, 0) scale(1); }
+      100% { opacity: 0; transform: translate(calc(var(--dx) * 1px), calc(var(--dy) * 1px)) scale(.2); }
+    }
+
+    /* Arc Trail spinner */
+    progress.arc {
+      appearance: none; width: 44px; height: 44px; border-radius: 50%;
+      background:
+        radial-gradient(circle closest-side, var(--surface) 62%, transparent 63%),
+        conic-gradient(from 90deg, var(--accent) 42%, transparent 0) var(--rail);
+    }
+    progress.arc:indeterminate::-webkit-progress-bar,
+    progress.arc:indeterminate::-webkit-progress-value { display: none; background: none; }
+    progress.arc:indeterminate::-moz-progress-bar { display: none; background: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      html:not([data-motion="paused"]) progress.arc { animation: arc-spin 1.4s linear infinite; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      progress.arc { animation: arc-spin 6s linear infinite; }
+    }
+    @keyframes arc-spin { to { rotate: 1turn; } }
+
+    /* Play Split */
+    .play {
+      width: 64px; height: 64px; border: 0; border-radius: 50%;
+      background: var(--accent); color: var(--on-accent); display: grid; place-items: center;
+    }
+    .play svg { width: 22px; height: 22px; fill: currentColor; }
+    .play .pause { display: none; }
+    .play[aria-pressed="true"] .tri { display: none; }
+    .play[aria-pressed="true"] .pause { display: block; }
+    @media (prefers-reduced-motion: no-preference) {
+      .play { transition: scale .28s var(--spring); }
+      .play:active { scale: .92; }
+    }
+
+    /* Ripple Pad */
+    .pad {
+      position: relative; width: 88px; height: 88px; border: 0; border-radius: 22px;
+      background: var(--raised); box-shadow: var(--shadow); overflow: hidden;
+    }
+    .pad i {
+      position: absolute; top: var(--y); left: var(--x); width: 12px; height: 12px;
+      margin: -6px; border-radius: 50%; border: 2px solid var(--accent); opacity: 0;
+      pointer-events: none;
+    }
+    .pad i.go { animation: ripple .7s var(--ease) both; }
+    @media (prefers-reduced-motion: reduce) {
+      .pad i.go { animation: none; opacity: 0; }
+    }
+    @keyframes ripple {
+      from { opacity: .9; transform: scale(.4); }
+      to { opacity: 0; transform: scale(7); }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <span class="brand">UI Moments grain</span>
+      <nav aria-label="Page controls">
+        <button class="tool" type="button" id="pause">Pause motion</button>
+        <button class="tool" type="button" id="theme">Use dark theme</button>
+      </nav>
+    </header>
+    <main>
+      <header class="intro">
+        <p>Demo</p>
+        <h1>Six original controls</h1>
+        <p>Same gallery grain: monochrome tokens, CSS motion, one card each. Original motion, not copies of Orbit Pair or Ink Switch. Keyboard, light and dark, and reduced motion are supported.</p>
+      </header>
+      <div class="samples">
+        <section class="sample" aria-labelledby="cross-title">
+          <div class="stage">
+            <div class="cross" aria-hidden="true">
+              <span class="cross-ring"></span>
+              <span class="cross-a"></span>
+              <span class="cross-b"></span>
+            </div>
+          </div>
+          <div class="caption"><h2 id="cross-title">Cross Orbit</h2><p>Opposite turns</p></div>
+        </section>
+
+        <section class="sample" aria-labelledby="tide-title">
+          <div class="stage">
+            <label>
+              <span class="sr-only">Tide Switch</span>
+              <input class="tide" id="tide" type="checkbox" switch>
+            </label>
+          </div>
+          <div class="caption"><h2 id="tide-title">Tide Switch</h2><p>Tap to fill</p></div>
+        </section>
+
+        <section class="sample" aria-labelledby="mark-title">
+          <div class="stage">
+            <button class="mark" type="button" id="mark" aria-pressed="false" aria-label="Save">
+              <span class="sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6 14.5 9l6 .5-4.6 3.9 1.5 5.8L12 16.4 6.6 19.2 8.1 13.4 3.5 9.5 9.5 9Z"/></svg>
+            </button>
+          </div>
+          <div class="caption"><h2 id="mark-title">Spark Mark</h2><p>Tap to save</p></div>
+        </section>
+
+        <section class="sample" aria-labelledby="arc-title">
+          <div class="stage">
+            <progress class="arc" aria-label="Loading"></progress>
+          </div>
+          <div class="caption"><h2 id="arc-title">Arc Trail</h2><p>Busy state</p></div>
+        </section>
+
+        <section class="sample" aria-labelledby="play-title">
+          <div class="stage">
+            <button class="play" type="button" id="play" aria-pressed="false" aria-label="Play">
+              <svg class="tri" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5Z"/></svg>
+              <svg class="pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7Zm6.5 0H17v14h-3.5Z"/></svg>
+            </button>
+          </div>
+          <div class="caption"><h2 id="play-title">Play Split</h2><p>Tap to toggle</p></div>
+        </section>
+
+        <section class="sample" aria-labelledby="pad-title">
+          <div class="stage">
+            <button class="pad" type="button" id="pad" aria-label="Ripple pad"></button>
+          </div>
+          <div class="caption"><h2 id="pad-title">Ripple Pad</h2><p>Tap anywhere</p></div>
+        </section>
+      </div>
+    </main>
+    <footer class="credit">Original demo in the UI Moments grain. Gallery MIT, guanmo-ai. This page is original pack prose.</footer>
+  </div>
+  <script>
+    const root = document.documentElement;
+    const meta = document.querySelector('meta[name="color-scheme"]');
+    const themeBtn = document.getElementById("theme");
+    const pauseBtn = document.getElementById("pause");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+    function schemeLabel() {
+      const value = meta.content;
+      if (value === "dark") return "Use light theme";
+      if (value === "light") return "Use system theme";
+      return "Use dark theme";
+    }
+    function paintTheme() {
+      themeBtn.textContent = schemeLabel();
+    }
+    paintTheme();
+    themeBtn.addEventListener("click", () => {
+      const next = meta.content === "light dark" ? "dark" : meta.content === "dark" ? "light" : "light dark";
+      meta.content = next;
+      try {
+        if (next === "light dark") localStorage.removeItem("color-scheme");
+        else localStorage.setItem("color-scheme", next);
+      } catch {}
+      paintTheme();
+    });
+
+    function paintPause() {
+      const paused = root.dataset.motion === "paused";
+      pauseBtn.textContent = paused ? "Play motion" : "Pause motion";
+    }
+    pauseBtn.addEventListener("click", () => {
+      root.dataset.motion = root.dataset.motion === "paused" ? "running" : "paused";
+      paintPause();
+    });
+    paintPause();
+
+    const mark = document.getElementById("mark");
+    mark.addEventListener("click", () => {
+      const on = mark.getAttribute("aria-pressed") !== "true";
+      mark.setAttribute("aria-pressed", String(on));
+      mark.classList.remove("is-burst");
+      if (on && !reduced.matches) {
+        void mark.offsetWidth;
+        mark.classList.add("is-burst");
+      }
+    });
+
+    const play = document.getElementById("play");
+    play.addEventListener("click", () => {
+      const on = play.getAttribute("aria-pressed") !== "true";
+      play.setAttribute("aria-pressed", String(on));
+      play.setAttribute("aria-label", on ? "Pause" : "Play");
+    });
+
+    const pad = document.getElementById("pad");
+    pad.addEventListener("click", (event) => {
+      const box = pad.getBoundingClientRect();
+      const drop = document.createElement("i");
+      drop.style.setProperty("--x", `${event.clientX - box.left}px`);
+      drop.style.setProperty("--y", `${event.clientY - box.top}px`);
+      pad.append(drop);
+      if (reduced.matches) {
+        drop.remove();
+        return;
+      }
+      drop.classList.add("go");
+      drop.addEventListener("animationend", () => drop.remove(), { once: true });
+      if (!drop.getAnimations().length) drop.remove();
+    });
+  </script>
+</body>
+</html>

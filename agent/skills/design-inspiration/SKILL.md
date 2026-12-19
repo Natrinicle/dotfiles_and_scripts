@@ -50,4 +50,5 @@ Aesthetic identity (palette, type, anti-template tells) stays on the
 | Distinctive palette, type, anti-template UI | **frontend-design** |
 | Match this desktop / classic chrome | **classic-ui-reskin** |
 | HTML/CSS platform APIs | **modern-web-guidance** |
+| UI Moments-style CSS/HTML micro-interaction | **ui-moments** |
 | Code-drawn game or film | **code-drawn-media** |
