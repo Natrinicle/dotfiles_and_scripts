@@ -65,7 +65,7 @@ Index unique phrase: `maxinspo animation 14 repos affectui remotion skills 2026-
 |------|--------|----------------------|---------------|
 | Agent/chat/SaaS React components (shadcn registry) | `affectui` | `affectui React agent UI skill 2026-12-19` | `${HOME}/repos/external/affectui` MIT; item docs stay in clone |
 | Python math / diagram video | `manim` | `Manim Community MIT uv tool Scene construct 2026-12-19` | original pack prose; do not vendor the monorepo |
-| UI Moments CSS/HTML micro-interactions | `ui-moments` | `ui-moments guanmo-ai MIT originals loaders orbit-pair 2026-12-19` | `${HOME}/repos/external/ui-moments` MIT; gallery stays in clone; packed demo `examples/demo.html` |
+| UI Moments CSS/HTML micro-interactions | `ui-moments` | `ui-moments guanmo-ai MIT originals loaders orbit-pair 2026-12-19` | `${HOME}/repos/external/ui-moments` MIT; gallery stays in clone |
 
 Palace-only / skip pack:
 
@@ -76,6 +76,29 @@ Palace-only / skip pack:
 | lottie-web, anime, two.js, konva, TweenJS, lume, gifenc, shifty, ola | libraries, no SKILL.md | index in maxinspo roundup drawer |
 
 gifenc is named from **code-drawn-media** when the deliverable is a JS-encoded GIF. Web page motion (anime, Motion, Lottie, Konva, Two.js, LUME, Ola, Shifty, TweenJS) stays on **modern-web-guidance**. Motion Canvas stays on **motion-canvas**.
+
+## Inbound motion engineering (0x_rody article, folded 2026-12-28)
+
+Index unique phrase: `0x_rody motion engineering 2129165674765295713 render(t) 2026-12-05`
+
+Post https://x.com/0x_rody/status/2129165674765295713 (article "Motion Engineering with Grok Bot: The Full Setup", 2026-12-05). Not a GitHub dump. Methods fold into packed **code-drawn-media**; palace is provenance.
+
+| Task | Invoke | Notes |
+|------|--------|-------|
+| HUD / `window.render(t)` HTML scenes | `code-drawn-media` | Seeded random, no CSS transitions, contact sheet before ffmpeg |
+| Four-bot file handoff | `code-drawn-media` + `agent-graphs` | `shots.md`, `/scenes`, `/assets`, `/out` |
+| TypeScript vector explainer | `motion-canvas` | already packed |
+| Python math / diagram video | `manim` | Manim Community; article also lists `3b1b/manim` |
+
+Palace-only / skip pack:
+
+| Item | Why |
+|------|-----|
+| remotion-dev/remotion | Remotion License (already skipped) |
+| ahujasid/blender-mcp | MCP, not a skill; optional reach from motion-engineering.md |
+| Tripo-Developer/tripo-mcp | commercial text-to-3D API |
+| wjakob/instant-meshes, hjwdzh/QuadriFlow | retopo libraries, no SKILL.md |
+| theatre-js/theatre | library, no SKILL.md |
 
 ## xlsx run
 
@@ -96,5 +119,5 @@ Index drawer (name + one-line) per repo. Full `SKILL.md` drawer only for a skill
 - Mine NVIDIA's 501 `SKILL.md` files or open-design's 566-file dump
 - Dual-load a palace body as the live skill when a packed `SKILL.md` exists
 - Pack Remotion (non-OSI), `remotion-dev/skills`, GPL-3.0 (ComfyUI, mcp-for-blender), HyperFrames Pro reverse, or Hallmark until Together AI is proven local-only
-- Put the nine vendor *catalog dumps*, the woodxbt 15-repo dump, or the maxinspo 14-repo dump in the packed-skill table above; those indexes stay `vendor-skill-catalogs` / `woodxbt-fable-roundup` / `maxinspo-animation-roundup`
+- Put the nine vendor *catalog dumps*, the woodxbt 15-repo dump, the maxinspo 14-repo dump, or the 0x_rody motion-engineering article dump in the packed-skill table above; those indexes stay `vendor-skill-catalogs` / `woodxbt-fable-roundup` / `maxinspo-animation-roundup` / `0x-rody-motion-engineering`
 - Vendor affectUI `references/items/` (530 files) or reconstruct Pro source

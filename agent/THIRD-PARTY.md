@@ -285,6 +285,16 @@ Pro source. Distinct from `frontend-design` (new-UI identity) and
   `motiondivision/motion` `.agents/skills` is shadcn `improve`/`fix`, not
   the Motion API.
 
+## code-drawn-media motion engineering (original pack prose)
+
+Public 2026-12 X article (status `2129165674765295713`) on
+`window.render(t)` HUD scenes. Methods folded into packed
+`code-drawn-media` (`references/motion-engineering.md`). Do **not** pack
+Remotion, blender-mcp, commercial text-to-3D MCPs, Instant Meshes,
+QuadriFlow, or Theatre.js. Motion Canvas and Manim Community stay the
+packed overlap. Unique phrase
+`0x_rody motion engineering 2129165674765295713 render(t) 2026-12-05`.
+
 ## Routing
 
 Do not keep a second copy of these skills in an “external pack” or

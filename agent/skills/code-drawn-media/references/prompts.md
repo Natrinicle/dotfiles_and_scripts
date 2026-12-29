@@ -31,11 +31,11 @@ Make a [30] second video about [STORY, PLACE, OR PRODUCT].
 
 Attached: [style images / PDF with notes and photos]. Use them for look and facts. Do not copy any image directly.
 
-Rules: every frame is drawn in code (JavaScript or Python), no stock footage, no outside assets except the attachments. Sound is made in code too.
+Rules: every frame is drawn in code (JavaScript or Python), no stock footage, no outside assets except the attachments. Sound is made in code too. Expose window.render(t). Same t, same frame. No setInterval, no requestAnimationFrame, no CSS transitions. Seeded random, never Math.random(). Frame 0 already shows the picture.
 
 First write a shot list: what we see, for how long, and what sound plays. Show it and wait.
 
-After go: render one frame from each shot, look at them, fix what is off. Only then render the full video at 1080p, 60 fps, with sound.
+After go: render one frame from each shot (and a contact sheet at the cut times), look at them, fix what is off. Only then render the full video at 1080p, 60 fps, with sound.
 ```
 
 Longer timing brief (after the short version works):
@@ -59,9 +59,9 @@ MOTION: ease in and out, no constant-speed moves, one main movement per shot.
 SOUND: made in code, no samples. Music at about [100] BPM, cuts on the beat.
 Optional: each impact sound one frame after the picture that causes it.
 
-BUILD: one HTML file where every frame is a function of time. Render with Playwright, stitch with ffmpeg.
+BUILD: one HTML file with window.render(t). Render with Playwright, stitch with ffmpeg. JPEG stills are enough for checks.
 
-CHECK: before the full render, show one frame from each shot. After, look at a contact sheet and fix anything off.
+CHECK: before the full render, show one frame from each shot and a tiled contact sheet. After, look at the sheet and fix anything off.
 ```
 
 Deps (any OS that has them):
@@ -91,4 +91,5 @@ Blurry plans: guess nothing. List the uncertain lengths and wait.
 
 Methods adapted from a public 2026-11 roundup of one-shot code-drawn games,
 films, and walkthroughs (high-capability coding models, short ask plus
-attachments, frame checks). Starter text is rewritten for this pack.
+attachments, frame checks), plus a public 2026-12 article on
+`window.render(t)` HUD scenes. Starter text is rewritten for this pack.

@@ -1,12 +1,13 @@
 ---
 name: code-drawn-media
 description: >
-  Use when the user asks for a browser game, short film, or 3D walkthrough
-  built entirely in code (one HTML file, three.js, pure JS/Python frames,
-  floor-plan tour) with no stock assets. Triggers: from-scratch game,
-  code-drawn video, Playwright ffmpeg frames, skeletal walk cycle, attach
-  photos or a PDF and make a film. Skip Motion Canvas scenes (motion-canvas),
-  unlabeled generated clips (imagine), labeled system GIFs (system-flow-viz).
+  Use when the user asks for a browser game, short film, HUD video, or 3D
+  walkthrough built entirely in code (one HTML file, three.js, window.render(t),
+  Playwright ffmpeg frames, floor-plan tour) with no stock assets. Triggers:
+  from-scratch game, code-drawn video, HUD overlay, shots.md, seeded random,
+  skeletal walk cycle, attach photos or a PDF and make a film. Skip Motion
+  Canvas (motion-canvas), unlabeled generated clips (imagine), labeled system
+  GIFs (system-flow-viz), Remotion.
 ---
 
 # Code-drawn media
@@ -20,7 +21,8 @@ Keep the first ask short.
 | Ask | Skill / tool |
 |-----|----------------|
 | One-file three.js game, from-scratch models/sound | **this skill** |
-| Short film whose frames are a function of time | **this skill** (Playwright + ffmpeg) |
+| Short film / HUD whose frames are `window.render(t)` | **this skill** (Playwright + ffmpeg) |
+| Multi-role motion (shots.md + scenes + encode) | **this skill** + **agent-graphs**; load `references/motion-engineering.md` |
 | Browser 3D tour from a floor plan + photos | **this skill** |
 | TypeScript vector explainer / `makeScene2D` | **motion-canvas** |
 | Python math / diagram animation | **manim** |
@@ -45,7 +47,8 @@ Do not grow those skills to cover from-scratch HTML/JS/Python media.
    max only where a measured difference exists. Plan on the strongest coding
    model available; long file-write or frame-render loops may use a cheaper
    sibling. Routing: **model-router**.
-5. Load `references/prompts.md` and fill the matching starter.
+5. Load `references/prompts.md` and fill the matching starter. For HUD /
+   4-bot motion, also load `references/motion-engineering.md`.
 
 ## Build rules
 
@@ -55,9 +58,15 @@ Do not grow those skills to cover from-scratch HTML/JS/Python media.
   no copied pixels from the attachments (style and facts only).
 - Characters: skeletal animation. Inspect single frames of walk/attack
   cycles until the motion is right, then trust the loop.
-- Video: each frame is `f(t)`. Render stills first. Playwright captures;
-  ffmpeg stitches. HTML-only preview is allowed when the user has no
-  Playwright; say that it is not frame-perfect.
+- Video / HUD: expose `window.render(t)`. Same `t` always draws the same
+  frame. No `setInterval`, no `requestAnimationFrame`, no CSS transitions.
+  Seeded random, never `Math.random()`. Frame 0 already shows the picture.
+  Contact-sheet stills at key `t` before the full Playwright → ffmpeg pass.
+  HTML-only preview is allowed when Playwright is missing; say it is not
+  frame-perfect.
+- Multi-role motion: Director / Animator / Renderer / optional Modeler hand
+  off through files (`shots.md`, `/scenes`, `/assets`, `/out`). Load
+  `references/motion-engineering.md`. Do not pack Remotion or blender-mcp.
 - Walkthrough: list every measurement read from the plan and wait for
   confirm before modeling. Then eye-height shots vs the photos.
 - Impact sounds may lag the picture by one frame as a **choice**. Do not

@@ -19,9 +19,13 @@
 ## Video
 
 - Shot list approved before the full render.
-- One still per shot inspected.
+- Scene exposes `window.render(t)`. Same `t` replayed looks identical.
+- No CSS transitions / `requestAnimationFrame` / `setInterval` driving motion.
+- Seeded random. Frame 0 is not black.
+- One still per shot inspected, then a tiled contact sheet at cut times.
 - Contact sheet of the finished clip inspected.
-- Audio exists (code-generated). One-frame impact delay is optional.
+- Audio exists (code-generated unless the user named a track). One-frame
+  impact delay is optional.
 - 1080p 60 fps unless the user named another size.
 
 ## Walkthrough

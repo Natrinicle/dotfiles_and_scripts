@@ -29,7 +29,7 @@ Counts and layout match the root `README.md` and `toolkit.yaml`.
   CUPS custom-backend persist, claim-source-check,
   merged public skills (`grilling`, `security-audit`, `egm-*`,
   `obsidian-*`, `modern-web-guidance`, `chrome-extensions`, `motion-canvas`,
-  `code-drawn-media`, `design-inspiration`, `shrink-anything`,
+  `code-drawn-media` (`window.render(t)` HUD), `design-inspiration`, `shrink-anything`,
   `vendor-skill-catalogs`, `papercraft`, `anidoodle`, `unslop`,
   `affectui`, `manim`, `ui-moments`,
   `travel-aware-event-reminders`,
