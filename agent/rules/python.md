@@ -1,16 +1,18 @@
 ---
 paths:
   - "**/*.py"
-  - "**/pyproject.toml"
   - "**/requirements*.txt"
+  - "**/pyproject.toml"
+  - "**/setup.py"
+  - "**/setup.cfg"
 ---
 
-# Python
+# Python Rules
 
-- If **pre-commit-gate** applies, that run is the first lint
-- After edits: `ruff check --fix` and `ruff format` when available unless pre-commit already ran those hooks on this file
-- Type-check with `pyright` or `mypy` when the project uses them
-- Annotate public function signatures
-- Prefer `pathlib.Path` over string path math
-- Use `subprocess.run([...])` without `shell=True` for untrusted data
-- Pin deps in lock/requirements files for apps; use ranges carefully in libraries
+- If **pre-commit-gate** applies, that run is the first lint. Then:
+- Run `ruff check --fix <file> && ruff format <file>` after modifications unless the repo pre-commit already ran those hooks on this file
+- Run `pyright` for type checking when available
+- Use type hints for function signatures
+- Prefer `pathlib.Path` over string path manipulation for file operations
+- Use `subprocess.run()` with list args instead of shell=True — never pass unsanitized input to shell commands
+- For dependencies: pin versions in requirements.txt, use ranges in pyproject.toml

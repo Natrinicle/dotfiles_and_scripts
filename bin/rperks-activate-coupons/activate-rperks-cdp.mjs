@@ -36,10 +36,10 @@
 import puppeteer from "puppeteer-core";
 
 const PAGES = [
-  "https://rperks.shopridleys.com/pages/personal-ad",
-  "https://rperks.shopridleys.com/pages/collections/collection/DigitalOffers",
-  "https://rperks.shopridleys.com/pages/collections/collection/MoreCoupons",
-  "https://rperks.shopridleys.com/pages/cashback",
+  "https://rperks.shopridleys.com/interactive-weekly-ad",
+  "https://rperks.shopridleys.com/collections/1",
+  "https://rperks.shopridleys.com/collections/16",
+  "https://rperks.shopridleys.com/cashback",
 ];
 
 const args = Object.fromEntries(

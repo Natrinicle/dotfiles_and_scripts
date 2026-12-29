@@ -1,7 +1,7 @@
 /**
  * RPerks coupon activator — Chrome DevTools snippet
  *
- * Personal Ad / Digital Offers / More Coupons: clicks div.r-btn "ACTIVATE".
+ * Weekly Ad and Home collection pages: clicks visible Activate controls.
  * Then SPA-navigates to the next page in the list and keeps going.
  *
  * Cashback offers live in cross-origin iframe #KacuIframe (prod.kacu.app).
@@ -12,10 +12,10 @@
 (async function activateRperksCoupons() {
   const DELAY_MS = 450;
   const QUEUE = [
-    "/pages/personal-ad",
-    "/pages/collections/collection/DigitalOffers",
-    "/pages/collections/collection/MoreCoupons",
-    "/pages/cashback",
+    "/interactive-weekly-ad",
+    "/collections/1",
+    "/collections/16",
+    "/cashback",
   ];
   const ACTIVATE_RE = /^(activate|clip|load|load to card|add to card|clip coupon)$/i;
   const SKIP_RE =

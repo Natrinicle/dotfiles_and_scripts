@@ -1,5 +1,7 @@
 if cmds_exist pandoc; then
-  # convert_document — pandoc convert. Input format from magic/shebang, then name.
+  # convert_document — pandoc convert. Input format from magic/MIME, then name.
+  # YAML frontmatter (leading ---) is text/markdown even when header-includes
+  # contains raw TeX; file(1) otherwise reports text/x-tex.
   # Usage: convert_document INPUT [OUTPUT]
   # OUTPUT extension selects the writer (pdf default). PDF uses XeLaTeX.
   convert_document() {
@@ -17,9 +19,25 @@ if cmds_exist pandoc; then
       output="${input}.pdf"
     fi
 
-    local mime desc from="" writer extra=()
-    mime=$(file -b --mime-type -- "$input" 2>/dev/null || true)
-    desc=$(file -b -- "$input" 2>/dev/null || true)
+    local mime desc from="" writer extra=() magic_arg="" extra_magic
+    extra_magic="${XDG_DATA_HOME:-$HOME/.local/share}/file/magic/pandoc-yaml-markdown"
+    if [[ -f "$extra_magic" ]]; then
+      magic_arg="$extra_magic:/etc/magic:/usr/share/misc/magic"
+      mime=$(file -m "$magic_arg" -b --mime-type -- "$input" 2>/dev/null || true)
+      desc=$(file -m "$magic_arg" -b -- "$input" 2>/dev/null || true)
+    else
+      mime=$(file -b --mime-type -- "$input" 2>/dev/null || true)
+      desc=$(file -b -- "$input" 2>/dev/null || true)
+    fi
+    # Template MIME: YAML fence beats TeX tokens in header-includes.
+    if [[ "$mime" == text/x-tex || "$mime" == application/x-tex ]]; then
+      local start
+      start=$(head -c 4 -- "$input" 2>/dev/null || true)
+      if [[ "$start" == ---$'\n' || "$start" == $'---\r' ]]; then
+        mime=text/markdown
+        desc="Markdown document with YAML frontmatter"
+      fi
+    fi
 
     _doc_from_mime() {
       case "$1" in

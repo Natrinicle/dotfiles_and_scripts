@@ -2,7 +2,7 @@
 Description=Run RPerks coupon activator on a schedule
 
 [Timer]
-OnCalendar=*-*-* 0/12:02:04
+OnCalendar=*-*-* 06,09,12:02:00
 Persistent=true
 RandomizedDelaySec=10min
 

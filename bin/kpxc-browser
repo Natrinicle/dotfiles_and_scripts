@@ -447,6 +447,62 @@ def discover_cdp_port() -> int:
     )
 
 
+def _listen_entries(port: int) -> list[tuple[int, str]]:
+    """(uid, inode) of LISTEN sockets on loopback/any for port, from /proc/net/tcp*."""
+    out: list[tuple[int, str]] = []
+    for fname in ("/proc/net/tcp", "/proc/net/tcp6"):
+        try:
+            lines = Path(fname).read_text().splitlines()[1:]
+        except OSError:
+            continue
+        for ln in lines:
+            f = ln.split()
+            if len(f) < 10 or f[3] != "0A":  # 0A = LISTEN
+                continue
+            _addr, hport = f[1].rsplit(":", 1)
+            if int(hport, 16) != port:
+                continue
+            out.append((int(f[7]), f[9]))
+    return out
+
+
+def _own_profile_socket_inodes() -> set[str]:
+    """Socket inodes held by this uid's Chrome processes running CHROME_PROFILE."""
+    inodes: set[str] = set()
+    uid = os.getuid()
+    for p in Path("/proc").iterdir():
+        if not p.name.isdigit():
+            continue
+        try:
+            if p.stat().st_uid != uid:
+                continue
+            cmd = (p / "cmdline").read_bytes().replace(b"\0", b" ")
+            if (b"/" + CHROME_PROFILE.encode()) not in cmd:
+                continue
+            for fd in (p / "fd").iterdir():
+                t = os.readlink(fd)
+                if t.startswith("socket:["):
+                    inodes.add(t[8:-1])
+        except OSError:
+            continue
+    return inodes
+
+
+def verify_cdp_listener(port: int) -> None:
+    """Refuse a CDP port unless its listener is owned by this uid AND held by the
+    agent Chrome process (stops another local user squatting the port)."""
+    entries = _listen_entries(port)
+    if not entries:
+        raise KpxcError(f"nothing listening on CDP port {port}", 9)
+    uid = os.getuid()
+    if any(u != uid for u, _ in entries):
+        raise KpxcError(f"refusing CDP port {port}: listener not owned by uid {uid}", 9)
+    if not {i for _, i in entries} & _own_profile_socket_inodes():
+        raise KpxcError(
+            f"refusing CDP port {port}: listener is not the {CHROME_PROFILE} Chrome", 9
+        )
+
+
 def origin_of(url: str) -> tuple[str, str, int | None]:
     u = urllib.parse.urlsplit(url)
     host = (u.hostname or "").lower().rstrip(".")
@@ -463,6 +519,7 @@ def find_tab(port: int, login_url: str, tab_match: str) -> tuple[dict, str]:
     want = origin_of(login_url)
     if not want[0] or not want[1]:
         raise KpxcError(f"login URL has no scheme/host: {login_url}", 2)
+    verify_cdp_listener(port)
     with urllib.request.urlopen(f"http://127.0.0.1:{port}/json/list", timeout=10) as r:
         tabs = json.loads(r.read())
     hits = [

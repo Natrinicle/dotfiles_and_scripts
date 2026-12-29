@@ -23,12 +23,25 @@ as-builts. Do not also `Read` a `{MEMORY_ROOT}` copy of the same note.
 If search is empty: widen once, then use a disk fallback only when that
 rule still lists a file that exists. Empty palace ≠ invent.
 
+## What belongs
+
+File curated durable facts: environments, preferences, skills, toolkits,
+feedback, rules, as-builts, interface cards. Unique phrase:
+`no session transcripts keep env preferences skills toolkits feedback rules 2026-12-26`.
+
+Do **not** ingest session transcriptions: `~/.claude/projects` jsonl,
+`~/.grok/sessions/**/updates.jsonl`, `mempalace mine --mode convos`,
+plugin Stop/SessionEnd/PreCompact `_ingest_transcript`, or whole
+`compaction/segment_*.md` files. Transcripts stay on disk for grep.
+
 ## Write
 
 Stage a directory, `kg_add` / `kg_supersede` immediately, then
 `mempalace mine DIR --daemon` (agents add `--background`, record the
 job id, search-verify when it succeeds). Pass `--daemon` so
-`write_routing=prefer` cannot fall back to `--direct`.
+`write_routing=prefer` cannot fall back to `--direct`. Always
+`--mode projects` (or `extract` for office). Do not `--mode convos`
+unless the user named session-transcript ingest.
 
 Do not MCP `mempalace_mine` (it takes the palace lock and returns
 `LockHeldByOtherProcess` while the daemon is writing). Do not use
@@ -38,9 +51,12 @@ Do not MCP `mempalace_mine` (it takes the palace lock and returns
 palace (stdio fallback, extra container MCP).
 
 Recovered command sequences (AT, GATT, UART, HTTP, MCP tool order, host
-radios that reach a device): file the **same turn** per
-`mempalace-file-interfaces`, before the user-facing answer. A chat recap
-is not filing. Palace `add_drawer` is the commit. It is not a git commit.
+radios that reach a device) and unpacked firmware / app / blob trees
+(layout, inflate recipe, manufacturer + direct download URLs): file the
+**same turn** per `mempalace-file-interfaces`, before the user-facing
+answer. A chat recap is not filing. Palace `add_drawer` is the commit. It
+is not a git commit. Export on request via `get_drawer` / search dump /
+`artifact put`.
 
 Research claims you are about to vault: run **claim-source-check** first
 (claim + source only). File `supported` pages. Rewrite the rest.

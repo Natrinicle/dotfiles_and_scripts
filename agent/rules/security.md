@@ -13,36 +13,40 @@ paths:
   - "**/playbooks/**"
 ---
 
-# Security Checks
+# Security Rules
 
-Apply when touching auth, APIs, infrastructure, or dependency surfaces.
+IMPORTANT: Apply these checks when modifying security-sensitive code.
 
 Control-plane and WAN bind checks (kube-apiserver, kubelet, SSH, IPMI,
 dashboards) are **system-security** (always on). Scraped CISA KEV / NVD /
 GainSec review is **cve-catalog**.
 
-## Input validation
-- Validate and sanitize at trust boundaries.
-- Prefer schema libraries (Zod, Valibot, Joi, etc.) over ad-hoc checks.
-- Bound string lengths; reject unexpected fields.
+## Input Validation
+- Validate and sanitize all external input at system boundaries
+- Use schema validation (Valibot, Zod, Joi) — never trust client-side validation alone
+- Constrain string lengths to prevent payload-size attacks
+- Reject unexpected fields rather than silently ignoring them
 
-## XSS and URLs
-- Do not render unsanitized HTML.
-- Sanitize dynamic URLs before use in navigation or embeds.
+## XSS Prevention
+- Never render raw HTML without DOMPurify sanitization first
+- Use `sanitizeUrl()` from `@braintree/sanitize-url` for all dynamic URLs
+- Sanitize content before inserting into DOM via refs
 
-## AuthN / AuthZ
-- Never hardcode secrets; use environment or a secret manager.
-- Verify tokens server-side; do not trust client-decoded claims alone.
-- Authorize on every sensitive operation, not only at the edge router.
+## Authentication & Authorization
+- Never hardcode credentials, tokens, or API keys — use environment variables
+- Validate JWT tokens server-side, never trust client-decoded claims
+- Check authorization on every endpoint, not just at the route level
 
-## Infrastructure scans
-- SAST: e.g. `semgrep --config=auto` on auth/API changes
-- IaC: `tfsec` / `checkov` on Terraform/OpenTofu
-- Images: `hadolint` on Dockerfiles; `trivy fs` for dependency vulns
-- Secrets: `gitleaks detect` before committing sensitive trees
+## Infrastructure Security
+- Run `semgrep --config=auto` on auth/API code changes
+- Run `tfsec` and `checkov` on Terraform changes
+- Run `hadolint` on Dockerfile changes
+- Run `trivy fs` for dependency vulnerability scanning
+- Run `gitleaks detect` before commits touching sensitive directories
 
-## Common bugs
-- No shell injection: list args, never interpolate untrusted input into a shell.
-- No SQL/NoSQL injection: parameterized queries or safe ODMs.
-- No path traversal: allowlist bases; reject `..`.
-- No SSRF: allowlist outbound hosts where practical.
+## Common Vulnerabilities
+- Refresh/read the CWE catalog (`cve-catalog` skill) before writing or reviewing
+- No shell injection: use parameterized commands, never string-interpolate user input into shell
+- No SQL/NoSQL injection: use parameterized queries or ODM methods
+- No path traversal: validate file paths against an allowlist, reject `..` sequences
+- No SSRF: validate and allowlist outbound URLs

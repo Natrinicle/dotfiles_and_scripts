@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Drive a tab in an already-running Chrome over CDP (default port 9222).
+
+Usage:
+  cdp-tab new URL                 open a background tab, print its target id
+  cdp-tab nav ID URL              navigate tab ID
+  cdp-tab eval ID JS              evaluate JS expression (awaits promises), print JSON
+  cdp-tab text ID [MAX]           print document.body.innerText (truncated)
+  cdp-tab close ID                close the tab
+  cdp-tab list                    list page targets
+
+Never use eval to return secrets; write them to a file from JS-free paths instead.
+"""
+import asyncio
+import json
+import os
+import sys
+import urllib.request
+
+import websockets
+
+PORT = int(os.environ.get("CDP_PORT", "9222"))
+BASE = f"http://127.0.0.1:{PORT}"
+
+
+def http(path, method="GET"):
+    req = urllib.request.Request(BASE + path, method=method)
+    with urllib.request.urlopen(req, timeout=10) as r:
+        return json.loads(r.read().decode() or "null")
+
+
+def ws_url(tid):
+    for t in http("/json/list"):
+        if t["id"].startswith(tid):
+            return t["webSocketDebuggerUrl"]
+    sys.exit(f"tab {tid} not found")
+
+
+async def call(tid, method, params):
+    async with websockets.connect(ws_url(tid), max_size=2**26) as ws:
+        await ws.send(json.dumps({"id": 1, "method": method, "params": params}))
+        while True:
+            msg = json.loads(await ws.recv())
+            if msg.get("id") == 1:
+                return msg
+
+
+def evaluate(tid, expr):
+    msg = asyncio.run(call(tid, "Runtime.evaluate", {"expression": expr, "awaitPromise": True, "returnByValue": True}))
+    res = msg.get("result", {})
+    if "exceptionDetails" in res:
+        return {"exception": res["exceptionDetails"].get("exception", {}).get("description")}
+    return res.get("result", {}).get("value")
+
+
+def main(a):
+    if not a:
+        sys.exit(__doc__)
+    cmd = a[0]
+    if cmd == "new":
+        t = http("/json/new?about:blank", "PUT")
+        asyncio.run(call(t["id"], "Page.navigate", {"url": a[1]}))
+        print(t["id"])
+    elif cmd == "nav":
+        asyncio.run(call(a[1], "Page.navigate", {"url": a[2]}))
+    elif cmd == "eval":
+        print(json.dumps(evaluate(a[1], a[2]), indent=1)[:20000])
+    elif cmd == "text":
+        n = int(a[2]) if len(a) > 2 else 6000
+        print((evaluate(a[1], "document.body ? document.body.innerText : ''") or "")[:n])
+    elif cmd == "close":
+        urllib.request.urlopen(f"{BASE}/json/close/{a[1]}", timeout=10)
+    elif cmd == "list":
+        for t in http("/json/list"):
+            if t["type"] == "page":
+                print(t["id"][:8], t["url"][:100])
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

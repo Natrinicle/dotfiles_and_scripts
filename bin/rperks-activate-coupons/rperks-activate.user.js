@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         RPerks Activate Coupons
 // @namespace    local.rperks
-// @version      1.1.0
-// @description  Activate RPerks coupons on Personal Ad / Digital Offers / More Coupons and inside the Kacu cashback iframe
+// @version      1.2.0
+// @description  Activate RPerks coupons on the Weekly Ad, Home collection links, and inside the Kacu cashback iframe
 // @match        https://rperks.shopridleys.com/*
 // @match        https://prod.kacu.app/*
 // @run-at       document-idle
@@ -12,10 +12,10 @@
 (async function () {
   const DELAY_MS = 450;
   const QUEUE = [
-    "/pages/personal-ad",
-    "/pages/collections/collection/DigitalOffers",
-    "/pages/collections/collection/MoreCoupons",
-    "/pages/cashback",
+    "/interactive-weekly-ad",
+    "/collections/1",
+    "/collections/16",
+    "/cashback",
   ];
   const FLAG = "rperksActivateWalk";
   const ACTIVATE_RE = /^(activate|clip|load|load to card|add to card|clip coupon)$/i;
@@ -85,7 +85,7 @@
   };
 
   if (location.hostname.includes("kacu.app")) {
-    // Iframe loads after the parent hits /pages/cashback. Always clip here.
+    // Iframe loads after the parent hits /cashback. Always clip here.
     await sleep(800);
     await activateHere("kacu");
     return;

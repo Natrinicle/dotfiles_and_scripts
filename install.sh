@@ -34,6 +34,7 @@ Shell installs:
   shell/bashrc          -> ~/.bashrc
   shell/bash_aliases    -> ~/.bash_aliases
   shell/bash_aliases.d  -> ~/.bash_aliases.d/  (merge; does not delete extras)
+  share/file/magic      -> ~/.local/share/file/magic/  (libmagic; YAML Markdown MIME)
   bin/*                 -> ~/.local/bin/  (files; PATH commands, no extra suffixes)
   bin/<dir>/            -> ~/.local/bin/<dir>/
   lib/*                 -> ~/.local/lib/  (files; helpers, not on PATH)
@@ -232,6 +233,16 @@ if [[ $DO_SHELL -eq 1 ]]; then
 			base=$(basename "$f")
 			install_file "$f" "$HOME/.bash_aliases.d/$base" "shell/bash_aliases.d/$base"
 		done
+	fi
+	if [[ -d $ROOT/share/file/magic ]]; then
+		_magic_dest="${XDG_DATA_HOME:-$HOME/.local/share}/file/magic"
+		run mkdir -p "$_magic_dest"
+		for f in "$ROOT/share/file/magic"/*; do
+			[[ -f $f ]] || continue
+			base=$(basename "$f")
+			install_file "$f" "$_magic_dest/$base" "share/file/magic/$base"
+		done
+		unset _magic_dest
 	fi
 fi
 

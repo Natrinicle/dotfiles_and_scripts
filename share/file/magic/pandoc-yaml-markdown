@@ -1,0 +1,6 @@
+# Pandoc Markdown with YAML frontmatter.
+# file(1) otherwise matches \usepackage / \newcommand in header-includes
+# as text/x-tex. A leading --- fence is the MIME, not the filename.
+0	string	---	Markdown document with YAML frontmatter
+!:mime	text/markdown
+!:strength	+100

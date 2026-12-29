@@ -76,8 +76,17 @@ if cmds_exist exiftool; then
 fi
 
 if cmds_exist yt-dlp || cmds_exist youtube-dl; then
+  # Deno (yt-dlp EJS n-challenge) treats SSLKEYLOGFILE='' as a missing file.
+  [[ -z "${SSLKEYLOGFILE:-}" ]] && unset SSLKEYLOGFILE
+
   _yt_dlp_best() {
-    yt-dlp -f bestvideo+bestaudio/best --compat-options multistreams \
+    # Empty SSLKEYLOGFILE is still in some GUI/systemd sessions; strip it
+    # so the EJS deno runtime can solve YouTube n-challenges.
+    local -a yt_env=()
+    if [[ -z "${SSLKEYLOGFILE:-}" ]]; then
+      yt_env=(env -u SSLKEYLOGFILE)
+    fi
+    "${yt_env[@]}" yt-dlp -f bestvideo+bestaudio/best --compat-options multistreams \
       --extractor-args 'youtube:bypass_native_jsi' \
       --extractor-args 'youtubepot-bgutilhttp:base_url=http://127.0.0.1:4416' \
       "$@"

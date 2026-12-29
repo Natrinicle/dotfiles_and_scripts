@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Launch (or attach to) Chrome, sign into YOUR RPerks account if needed,
- * then activate coupons on Personal Ad, Digital Offers, More Coupons, and
- * Cashback (including the prod.kacu.app iframe).
+ * then activate coupons on the Weekly Ad, each /collections/{id} linked
+ * from Home, and Cashback (including the prod.kacu.app iframe).
  *
  * Credentials are read from, in order:
  *   1. env RPERKS_USERNAME / RPERKS_PASSWORD  (preferred)
@@ -25,11 +25,11 @@ import puppeteer from "puppeteer-core";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ORIGIN = "https://rperks.shopridleys.com";
-const PAGES = [
-  `${ORIGIN}/pages/personal-ad`,
-  `${ORIGIN}/pages/collections/collection/DigitalOffers`,
-  `${ORIGIN}/pages/collections/collection/MoreCoupons`,
-  `${ORIGIN}/pages/cashback`,
+const FALLBACK_PAGES = [
+  `${ORIGIN}/interactive-weekly-ad`,
+  `${ORIGIN}/collections/1`,
+  `${ORIGIN}/collections/16`,
+  `${ORIGIN}/cashback`,
 ];
 
 const argv = Object.fromEntries(
@@ -160,8 +160,14 @@ async function pageText(page) {
 async function isLoggedIn(page) {
   return page.evaluate(() => {
     const text = (document.body && document.body.innerText) || "";
+    const path = (location.pathname || "/").replace(/\/+$/, "") || "/";
     const hasSignInCta = /\b(sign in|log in|create my account|sign up)\b/i.test(text);
-    const hasSession = /\b(log out|sign out)\b/i.test(text) || /^hi\s+[a-z]/im.test(text);
+    const hasSession =
+      /\b(log out|sign out)\b/i.test(text) ||
+      /^hi\s+[a-z]/im.test(text) ||
+      /\bwelcome,\s+[a-z]/i.test(text) ||
+      /\b(available points|medallion level)\b/i.test(text) ||
+      /^\/(home|collections|interactive-weekly-ad|cashback|my-account)(\/|$)/.test(path);
     const hasOffers = !!document.querySelector("div.r-btn, #KacuIframe");
     if (hasSignInCta && !hasSession && !hasOffers) return false;
     return hasSession || hasOffers;
@@ -219,7 +225,9 @@ async function clickLoginSubmit(page) {
       ...document.querySelectorAll("form ion-button, form button, form [type='submit']"),
       ...document.querySelectorAll("ion-button, button, [type='submit'], [role='button']"),
     ];
-    const pass = document.querySelector('input[placeholder="Password"], ion-input[placeholder="Password"]');
+    const pass = document.querySelector(
+      'input[type="password"], ion-input[type="password"], input[placeholder="Password"], ion-input[placeholder="Password"]'
+    );
     const passTop = pass ? pass.getBoundingClientRect().top : 0;
     const el = candidates.find((n) => {
       if (!isSignIn(n)) return false;
@@ -269,7 +277,8 @@ async function fillByPlaceholder(page, placeholderRe, value) {
     const pick = (el) => {
       const ph = (el.getAttribute("placeholder") || el.placeholder || "").trim();
       const label = (el.getAttribute("aria-label") || "").trim();
-      return rx.test(ph) || rx.test(label);
+      const typ = (el.getAttribute("type") || el.type || "").trim();
+      return rx.test(ph) || rx.test(label) || rx.test(typ);
     };
     for (const ion of document.querySelectorAll("ion-input")) {
       if (!pick(ion)) continue;
@@ -305,8 +314,14 @@ async function fillByPlaceholder(page, placeholderRe, value) {
       const proto = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value");
       if (proto && proto.set) proto.set.call(node, val);
       else node.value = val;
-      node.dispatchEvent(new InputEvent("input", { bubbles: true, data: val }));
+      node.dispatchEvent(new InputEvent("input", { bubbles: true, data: val, inputType: "insertText" }));
       node.dispatchEvent(new Event("change", { bubbles: true }));
+      const host = node.getRootNode() && node.getRootNode().host;
+      if (host && host.tagName === "ION-INPUT") {
+        host.value = val;
+        host.dispatchEvent(new CustomEvent("ionInput", { bubbles: true, composed: true, detail: { value: val } }));
+        host.dispatchEvent(new CustomEvent("ionChange", { bubbles: true, composed: true, detail: { value: val } }));
+      }
     }, el, value);
     return true;
   } catch (err) {
@@ -373,7 +388,10 @@ async function submitLoginForm(page, cfg) {
       await page.goto(`${ORIGIN}/login`, { waitUntil: "domcontentloaded", timeout: 30000 }).catch(() => {});
     }
     await page
-      .waitForSelector("input[placeholder='Email'], ion-input[placeholder='Email']", { timeout: 10000 })
+      .waitForSelector(
+        "input[type='email'], ion-input[type='email'], input[placeholder='Email'], ion-input[placeholder='Email']",
+        { timeout: 10000 }
+      )
       .catch(() => {});
     await settle(page, 800);
   }
@@ -400,7 +418,7 @@ async function submitLoginForm(page, cfg) {
 
   if (!userFilled || !passFilled) return false;
 
-  const passHandle = await page.$('input[placeholder="Password"]');
+  const passHandle = await page.$('input[type="password"], input[placeholder="Password"]');
   if (passHandle) {
     await passHandle.click();
     await page.keyboard.press("Enter");
@@ -473,8 +491,15 @@ async function activateAllFrames(page, cfg) {
         cfg.dryRun
       );
       frameResults.push({ frameUrl, ...result });
+      let frameLabel = frameUrl.slice(0, 72);
+      try {
+        const parsed = new URL(frameUrl);
+        frameLabel = `${parsed.origin}${parsed.pathname}`.slice(0, 72);
+      } catch {
+        // keep the sliced raw url
+      }
       console.log(
-        `  [${frameUrl.slice(0, 72)}] activated=${result.activated} leftover=${result.leftover}` +
+        `  [${frameLabel}] activated=${result.activated} leftover=${result.leftover}` +
           (result.dryRun ? " (dry-run)" : "")
       );
     } catch (err) {
@@ -572,6 +597,51 @@ async function signOutFresh(page) {
   }
 }
 
+async function offerPages(page) {
+  const pathNow = (() => {
+    try {
+      return new URL(page.url()).pathname.replace(/\/+$/, "") || "/";
+    } catch {
+      return "/";
+    }
+  })();
+  if (pathNow !== "/home") {
+    await page.goto(`${ORIGIN}/home`, { waitUntil: "networkidle2", timeout: 60000 }).catch(() => {});
+    await settle(page, 1000);
+  }
+  const hrefs = await page.evaluate(() => {
+    const wanted = new Set();
+    const walk = (root) => {
+      if (!root) return;
+      for (const el of root.querySelectorAll("a[href], [routerlink]")) {
+        const href = el.getAttribute("href") || el.getAttribute("routerlink") || "";
+        if (
+          /^\/collections\/\d+$/.test(href) ||
+          href === "/interactive-weekly-ad" ||
+          href === "/cashback"
+        ) {
+          wanted.add(href);
+        }
+        if (el.shadowRoot) walk(el.shadowRoot);
+      }
+    };
+    walk(document);
+    return [...wanted];
+  });
+  const rank = (href) => {
+    if (href === "/interactive-weekly-ad") return 0;
+    if (href.startsWith("/collections/")) return 1;
+    return 2;
+  };
+  hrefs.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b, "en"));
+  if (!hrefs.length) {
+    console.warn("No offer links on /home; using the last known paths.");
+    return FALLBACK_PAGES;
+  }
+  console.log("Offer pages:", hrefs.join(", "));
+  return hrefs.map((href) => `${ORIGIN}${href}`);
+}
+
 async function main() {
   const cfg = loadConfig();
   fs.mkdirSync(cfg.userDataDir, { recursive: true });
@@ -614,7 +684,8 @@ async function main() {
     }
 
     const summary = [];
-    for (const url of PAGES) {
+    const pages = await offerPages(page);
+    for (const url of pages) {
       console.log("\n→", url);
       await page.goto(url, { waitUntil: "networkidle2", timeout: 60000 }).catch((err) => {
         console.warn("  nav warning:", err.message);

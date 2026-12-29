@@ -5,7 +5,7 @@ description: >
   assets, or when cleaning up after AI-generated or legacy code. Triggers:
   shrink anything, dead code, unused files, unused deps, lighter bundle,
   what in this repo is unused. Skip readability refactors
-  (code-simplification) and RAM/binary footprint cuts.
+  (code-simplification) and RAM/binary footprint cuts (footprint-trimmer).
 ---
 
 # Shrink Anything
@@ -20,7 +20,7 @@ Byte-for-byte undo. Tests are never edited.
 |-----|--------|
 | Dead code, unused files, unused deps, dead assets | **this skill** (`shrink-anything` CLI) |
 | Readability, nesting, names; same behavior | **code-simplification** |
-| RSS / binary size / drop a heavy runtime after it works | host **footprint-trimmer** (not in this pack) |
+| RSS / binary size / drop a heavy runtime after it works | **footprint-trimmer** |
 | Bug hunt | **find-patch-loop** |
 | Session-complete verify | **check-work** |
 

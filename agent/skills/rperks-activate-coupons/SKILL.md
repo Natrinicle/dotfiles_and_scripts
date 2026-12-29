@@ -17,7 +17,7 @@ Credentials stay in `config.json` (mode 600) or `RPERKS_USERNAME` /
 | `~/.local/bin/rperks-activate` | PATH wrapper → `run-rperks.mjs` |
 | `~/.local/bin/rperks-activate-coupons/` | App (`run-rperks.mjs`, `config.example.json`) |
 | `~/.config/rperks-chrome` | Dedicated Chromium profile |
-| `~/.config/systemd/user/rperks-activate.{service,timer}` | Oneshot + twice-daily timer |
+| `~/.config/systemd/user/rperks-activate.{service,timer}` | Oneshot + timer |
 | `~/.config/systemd/user/rperks-activate-install.service` | `npm install --omit=dev` |
 
 Pack sources: `bin/rperks-activate-coupons/`, `share/rperks-activate-coupons/`.
@@ -25,13 +25,21 @@ Pack sources: `bin/rperks-activate-coupons/`, `share/rperks-activate-coupons/`.
 
 ## Walk order
 
-1. `/pages/personal-ad`
-2. `/pages/collections/collection/DigitalOffers`
-3. `/pages/collections/collection/MoreCoupons`
-4. `/pages/cashback` (`#KacuIframe`)
+After login, read links from `/home`:
+
+1. `/interactive-weekly-ad`
+2. each `/collections/{id}` linked on Home
+3. `/cashback` (prod.kacu.app iframe)
+
+Fallback if Home has no offer links: `/interactive-weekly-ad`,
+`/collections/1`, `/collections/16`, `/cashback`.
+
+`/pages/personal-ad`, `/pages/collections/collection/DigitalOffers`,
+`/pages/collections/collection/MoreCoupons`, and `/pages/cashback` redirect
+to `/home`.
 
 Skip ADDED, ACTIVATED, ADD TO LIST. `leftover=N` means N Activate buttons were
-still on the page after the click pass.
+still on the page after the click pass. Labels can lag a moment behind the click.
 
 ## Commands
 
@@ -47,11 +55,13 @@ journalctl --user -u rperks-activate.service -e
 `--fresh` clears cookies/cache/storage for rperks.shopridleys.com, prod.kacu.app,
 and ridleys.immapi.com, then logs in. The account menu has no reliable Sign Out.
 
-Timer: `OnCalendar=*-*-* 0/12:02:04`, Persistent, 10min jitter.
+Timer: `OnCalendar=*-*-* 06,09,12:02:00`, Persistent, 10min jitter.
 
-Headless `/login` can bounce to `/` or `/welcome` with no inputs. The runner
-clicks Sign In once more, then opens `/login` again (up to 3 attempts). Watch
-with `--headless=false` on Wayland (`--ozone-platform=wayland`).
+Login fields are `type=email` and `type=password` with empty placeholder and
+aria-label. Signed-in home is `/home` ("Welcome, Name"). Headless `/login`
+can bounce to `/` or `/welcome` with no inputs. The runner clicks Sign In
+once more, then opens `/login` again (up to 3 attempts). Watch with
+`--headless=false` on Wayland (`--ozone-platform=wayland`).
 
 ## Anti-patterns
 

@@ -6,7 +6,7 @@ These examples are designed to work with the `md2pdf` helper defined in `shell/b
 
 ## md2pdf / convert_document
 
-`md2pdf` is a convenience wrapper around `convert_document`. It writes a PDF next to the input using XeLaTeX. Input format is taken from magic bytes / MIME, then the filename (Markdown, RST, HTML, Org, and similar).
+`md2pdf` is a convenience wrapper around `convert_document`. It writes a PDF next to the input using XeLaTeX. Input format is taken from magic bytes / MIME, then the filename (Markdown, RST, HTML, Org, and similar). A leading YAML `---` fence is `text/markdown` (pack magic `share/file/magic/pandoc-yaml-markdown`) even when `header-includes` contains raw TeX.
 
 ```bash
 md2pdf <file.md>

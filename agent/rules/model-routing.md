@@ -78,7 +78,8 @@ set `[model."grok-4.6"] reasoning_effort` (that fights session xhigh).
 | T2 dump / structured | `grok-4.7` | **high** |
 
 Never T1/T2: parent id `grok-4.6` (inherits xhigh), `grok-4.7-build-fast`
-(~2× SKU). Palace:
+(~2× SKU). `grok-4.3` / Grok Build 0.1 are cheaper on the public card but
+not in this session's spawn enum. Palace:
 `grok T1 4.5 low T2 4.7 high parent 4.6 xhigh 2026-11-24`.
 
 Pins match the **exact** `subagent_type` (`explore`, `code-explorer`,
@@ -104,8 +105,8 @@ Before dispatching a subagent via the Agent tool (Claude Code), consult the rout
 
 ## What stays remote (do not pin to 8B local)
 
-- `plan` / architecture critics → Fable. Do **not** set `advisorModel` (that starts advisor every turn). Employer trees: `employer-claude --plan`.
-- `general-purpose`, code reviewers, adversarial/style/PII judgment, multi-file implementation → Opus default employer Claude parent. Grok stays on the default parent outside employer trees.
+- `plan` / architecture critics → Fable (`claude-fable-5-1`; employer trees: `employer-claude --plan`). Do **not** set `advisorModel` (that starts advisor every turn).
+- `general-purpose`, code reviewers, adversarial/style/PII judgment, multi-file implementation → Opus default employer Claude parent (`claude-opus-5-5`). Grok stays on the default parent outside employer trees.
 - Dump harvest / jadx / firmware strings / protocol recover (`dump-harvest`, `protocol-recover`) — T2 Sonnet / `grok-4.7`, effort **high**. Not Haiku, not gemma4, not Fable, not parent **xhigh**, not `grok-4.7-build-fast`.
 
 ## Decision models (System One) vs chat T0

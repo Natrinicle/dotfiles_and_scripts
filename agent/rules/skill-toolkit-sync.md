@@ -14,7 +14,7 @@ skill already exists.
 
 | Kind | Destination |
 |------|-------------|
-| Generic reusable pack (agent skills/rules, shell helpers, Flipper IR, court monitor) | `general_pack` from toolkit-homes.yaml, or a specialized pack when the domain matches |
+| Generic reusable pack (agent skills/rules, shell helpers, Flipper IR, court monitor) | `general_pack` (`dotfiles_and_scripts`), or a specialized pack when the domain matches |
 | Repo-specific product work (compose, ADRs, services, product hostnames) | That application repo. Residual-scan personal tokens. Keep product names. PR in that repo when the project requires it. |
 
 A compose stack or ADR that names `{product}` stays in that product repo.

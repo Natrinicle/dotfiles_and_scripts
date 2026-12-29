@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# pipx-venv-integrity VENV_NAME [--import MOD ...]
+# Detect half-finished pip upgrades inside a pipx venv:
+#   - installed files whose sha256 no longer matches the dist's RECORD
+#   - dist-info dirs with no Name (interrupted install)
+#   - the same distribution installed twice
+#   - `pip check` dependency conflicts
+# Optional --import MOD... imports those modules with the venv's python.
+# Exit 0 = clean, 1 = problems found, 2 = usage.
+set -euo pipefail
+
+if [[ $# -lt 1 || "$1" == -h || "$1" == --help ]]; then
+	sed -n '2,9p' "$0"
+	exit 2
+fi
+name="$1"
+shift
+venv="${PIPX_HOME:-$HOME/.local/pipx}/venvs/$name"
+py="$venv/bin/python"
+[[ -x "$py" ]] || {
+	echo "no venv python at $py" >&2
+	exit 2
+}
+
+mods=()
+if [[ "${1:-}" == --import ]]; then
+	shift
+	mods=("$@")
+fi
+
+rc=0
+"$py" -I -W ignore - <<'EOF' || rc=1
+import base64, collections, hashlib, importlib.metadata as md, sys
+bad, dup, noname = {}, collections.Counter(), []
+for d in md.distributions():
+    name = d.metadata["Name"]
+    if not name:
+        noname.append(d._path.name)
+        continue
+    dup[name] += 1
+    n = 0
+    for f in d.files or []:
+        if not f.hash:
+            continue
+        try:
+            data = open(f.locate(), "rb").read()
+        except FileNotFoundError:
+            n += 1
+            continue
+        h = base64.urlsafe_b64encode(hashlib.new(f.hash.mode, data).digest()).rstrip(b"=").decode()
+        if h != f.hash.value:
+            n += 1
+    if n:
+        bad[f"{name}=={d.version}"] = n
+dups = {k: v for k, v in dup.items() if v > 1}
+print("mismatched files by dist:", bad or "none")
+print("nameless dist-info dirs:", noname or "none")
+print("duplicate dists:", dups or "none")
+sys.exit(1 if (bad or noname or dups) else 0)
+EOF
+
+if "$py" -m pip --version >/dev/null 2>&1; then
+	"$py" -m pip check || rc=1
+else
+	pipx runpip "$name" check || rc=1
+fi
+
+if [[ ${#mods[@]} -gt 0 ]]; then
+	"$py" -c 'import importlib, sys
+for m in sys.argv[1:]:
+    importlib.import_module(m)
+print("imports ok:", " ".join(sys.argv[1:]))' "${mods[@]}" || rc=1
+fi
+exit "$rc"

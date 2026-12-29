@@ -78,7 +78,7 @@ unrelated media or artifact kinds.
     bug-skeptic / bug-patcher). Do not grow security-audit into a patcher.
     Do not grow find-patch-loop into an audit coverage ledger.
 14. **Design-doc goldfish review vs session-complete / claim-grade** →
-    **egm-*** plus `agent/agents` personas vs **independent-checker** /
+    **egm-*** plus `{AGENT_HOME}/agents` personas vs **independent-checker** /
     **check-work** / **speckit**. A Goldfish is a fresh-context design
     review. Session-complete verification stays check-work. Claim vs source
     stays claim-source-check.
@@ -120,10 +120,11 @@ unrelated media or artifact kinds.
     stays up. Do not grow screenshot into session lifecycle.
 20. **One-file code-drawn game / film / 3D walkthrough** →
     **code-drawn-media** (from-scratch three.js HTML, JS/Python frames,
-    Playwright + ffmpeg, floor-plan tour). Unlabeled generated clips stay
-    on **imagine**. Motion Canvas scenes stay on **motion-canvas**.
-    Labeled system GIFs stay on **system-flow-viz**. Do not grow
-    **vibe-pm** into this media path.
+    `window.render(t)` HUD, Playwright + ffmpeg, floor-plan tour). Four-bot
+    file handoff is **agent-graphs** inside that skill. Unlabeled generated
+    clips stay on **imagine**. Motion Canvas scenes stay on **motion-canvas**.
+    Labeled system GIFs stay on **system-flow-viz**. Do not pack Remotion or
+    blender-mcp. Do not grow **vibe-pm** into this media path.
 21. **Landing / icon / logo / footer / motion galleries before generating
     UI** → **design-inspiration**. Aesthetic identity stays on
     **frontend-design**. Classic/desktop reskin stays on
@@ -132,35 +133,39 @@ unrelated media or artifact kinds.
     unused code, files, dependencies, and assets, with the project's own
     tests as the gate and byte-for-byte undo. Readability without deleting
     behavior stays on **code-simplification**. RAM / binary / runtime-weight
-    cuts after it works stay on host **footprint-trimmer** (not in this
-    pack). Do not grow those skills to cover test-gated dead-code deletion.
-    Do not edit tests to make a cut pass.
-23. **Vendor GitHub skill catalogs / palace-backed xlsx** →
-    **vendor-skill-catalogs**. Catalog indexes and runnable bodies live in
-    MemPalace (room `vendor-skills`). Scripts stay on the clone under
-    `${HOME}/repos/external/<repo>`. Cherry-pick into `general_pack` like
-    other THIRD-PARTY inbound. Bundled docx/pdf/pptx stay those skills.
-24. **Papercraft vs fold-out vs anidoodle vs code-drawn-media vs unslop vs
-    frontend-design vs affectui vs ui-moments.** Printable 2D coloring sheets →
-    `fold-out-coloring-page`. Folded-paper 3D reconstruction → `papercraft`.
-    32-style doodle videos → `anidoodle`. Generic canvas/ffmpeg clips →
-    `code-drawn-media`. New UI identity → `frontend-design`. Agent/chat/SaaS
-    React components → `affectui`. UI Moments gallery micro-interactions →
-    `ui-moments`. Nine-pass
-    anti-slop on an existing surface → `unslop`. Catalog dumps stay in
-    `vendor-skill-catalogs` / palace; do not dual-load palace and disk
-    copies of the same SKILL.md. Do not vendor affectUI
-    `references/items/` or reconstruct Pro source. Do not vendor
-    `gallery/` from ui-moments.
-25. **Signal Android backup-v2 / AEP / SignalBackups** → **signal-backup-v2**.
-    PATH `signal-backup-v2`. v1 single `.backup` SQLCipher stays on
-    signalbackup-tools. Signal APK unpack stays on
-    reverse-engineering-protocols. Do not grow leftover-account-sessions
-    into archive decrypt.
-26. **Independent path loads vs spend EV** → **independent-path-cost-benefit**
+    cuts after it works stay on **footprint-trimmer**. Do not grow those
+    skills to cover test-gated dead-code deletion. Do not edit tests to
+    make a cut pass.
+23. **Independent path loads vs spend EV** → **independent-path-cost-benefit**
     for topology-first watts, packets, or conversion hops (rate each path;
     a small loss that buys reliability is worth it). **expected-value**
     stays USD, tokens, wall-clock, and context-window. Do not grow
     expected-value into power-flow topology.
+24. **Vendor GitHub skill catalogs / palace-backed xlsx** →
+    **vendor-skill-catalogs**. Catalog indexes and runnable bodies live in
+    MemPalace (room `vendor-skills`). Scripts stay on the clone under
+    `${HOME}/repos/external/<repo>`. Cherry-pick into `general_pack` like
+    other THIRD-PARTY inbound. Bundled docx/pdf/pptx stay those skills.
+25. **Papercraft vs fold-out vs anidoodle vs code-drawn-media vs unslop vs
+    frontend-design vs affectui vs ui-moments.** Printable 2D coloring sheets →
+    `fold-out-coloring-page`. Folded-paper 3D reconstruction → `papercraft`.
+    32-style doodle videos → `anidoodle`. Generic canvas/ffmpeg clips →
+    `code-drawn-media`. New UI identity → `frontend-design`. Classic/desktop
+    reskin → `classic-ui-reskin`. Agent/chat/SaaS React components →
+    `affectui`. UI Moments gallery micro-interactions → `ui-moments`.
+    Nine-pass anti-slop on an existing surface → `unslop`.
+    Catalog dumps stay in `vendor-skill-catalogs` / palace; do not dual-load
+    palace and disk copies of the same SKILL.md. Do not vendor affectUI
+    `references/items/` or reconstruct Pro source. Do not vendor
+    `gallery/` from ui-moments.
+26. **Signal Android backup-v2 / AEP / SignalBackups** → **signal-backup-v2**.
+    PATH `signal-backup-v2`. v1 single `.backup` SQLCipher stays on
+    signalbackup-tools. Signal APK unpack stays on
+    reverse-engineering-protocols. Do not grow leftover-account-sessions
+    into archive decrypt.
+27. **Prompt injection / untrusted tool output** → always-on rule
+    **prompt-injection**. Full agent checklist **ai-security-rules**.
+    Product-code hunt **security-audit** `AI-AND-LLM.md`. Do not grow
+    message-scanning or firecrawl into this.
 
 Own hardware / own copy only. Do not commit APKs, blobs, or secrets.

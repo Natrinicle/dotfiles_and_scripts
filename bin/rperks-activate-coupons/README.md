@@ -6,12 +6,19 @@ Vendor-specific: origin `https://rperks.shopridleys.com` and cashback iframe
 `https://prod.kacu.app`. Replace those URLs only if you use another chain's
 portal.
 
-Walk order:
+Walk order, from links on `/home` after login:
 
-- `/pages/personal-ad`
-- `/pages/collections/collection/DigitalOffers`
-- `/pages/collections/collection/MoreCoupons`
-- `/pages/cashback` (`#KacuIframe`)
+- `/interactive-weekly-ad`
+- each `/collections/{id}` linked on Home (Exclusive Coupons, Personalized Offers)
+- `/cashback` (prod.kacu.app iframe)
+
+If Home has no offer links, the runner uses `/interactive-weekly-ad`,
+`/collections/1`, `/collections/16`, and `/cashback`. The old
+`/pages/personal-ad`, `/pages/collections/collection/*`, and `/pages/cashback`
+paths redirect to `/home`.
+
+Login fields are `type=email` and `type=password`. Placeholder text is empty.
+Signed-in home is `/home` ("Welcome, Name").
 
 Skips buttons labeled ADDED, ACTIVATED, and ADD TO LIST. `leftover` in the log
 is how many Activate buttons were still visible after the click pass.
@@ -57,7 +64,7 @@ writes `/tmp/rperks-watch.png`. Success leaves the window open 20s.
 
 `share/rperks-activate-coupons/rperks-activate.timer`:
 
-- `OnCalendar=*-*-* 0/12:02:04` (about 00:02 and 12:02 local)
+- `OnCalendar=*-*-* 06,09,12:02:00` (about 06:02, 09:02, and 12:02 local)
 - `Persistent=true`
 - `RandomizedDelaySec=10min`
 
