@@ -15,7 +15,7 @@ Counts and layout match the root `README.md` and `toolkit.yaml`.
   `toolkit-residual-identity`,
   `expected-value`, `agent-graphs`, `cups-custom-backend`, `mempalace-compact-filing`,
   `claim-source-check`, `keepassxc-credentials`, `skill-composition` (merged-skill routing).
-- **Skills** (164) covering packaging, scanners, PII detection, MemPalace,
+- **Skills** (168) covering packaging, scanners, PII detection, MemPalace,
   Flipper IR, compiled-app unpack, forensic cores plus thin server companions,
   expected-value spend gate, agent graphs (`agent-graphs` / `loop-until-green`),
   clean-room reconstruct (`clean-room-reconstruct`),
@@ -32,6 +32,7 @@ Counts and layout match the root `README.md` and `toolkit.yaml`.
   `code-drawn-media` (`window.render(t)` HUD), `design-inspiration`, `shrink-anything`,
   `vendor-skill-catalogs`, `papercraft`, `anidoodle`, `unslop`,
   `affectui`, `manim`, `ui-moments`,
+  `blender-headless`, `theatre-js`, `mesh-retopo`, `tripo-mcp`,
   `travel-aware-event-reminders`,
   and others — see `THIRD-PARTY.md`),
   and workflow helpers.
@@ -46,8 +47,9 @@ Counts and layout match the root `README.md` and `toolkit.yaml`.
   UI Moments original pack prose, MIT clone not vendored;
   shrink-anything MIT clone +
   skill, CLI not packed; Anthropic skills clone Apache-2.0, xlsx body
-  in MemPalace, scripts stay in the clone). GPL-3.0 and Remotion License
-  inbound (`remotion-dev/remotion`, `remotion-dev/skills`) are skipped.
+  in MemPalace, scripts stay in the clone). GPL-3.0 **source** and Remotion
+  License inbound (`remotion-dev/remotion`, `remotion-dev/skills`) are
+  skipped. `blender-headless` names `mcp-for-blender` without vendoring it.
 - **Hooks** — `agent/hooks/` copies into `{AGENT_HOME}/hooks/`. Register in
   host `settings.json` (see `hooks/README.md`). Includes
   `control-plane-exposure.py` and `prefer-spawn-search.py`, plus two

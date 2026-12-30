@@ -53,16 +53,9 @@ Re-render only the scene that changed.
 
 Modeler runs Blender headless only when a shot needs it. PNG frames go
 back into the same `render(t)` as an image sequence; HUD layers keep
-using `t`.
-
-Palace-index only (do not pack, do not invent `{HOME}/repos/{skill}-toolkit`):
-
-- blender-mcp (scene Python / screenshots)
-- commercial text-to-3D MCPs
-- Instant Meshes / QuadriFlow (retopo libraries, no `SKILL.md`)
-- Theatre.js (library, no `SKILL.md`)
-
-Already packed: **motion-canvas**, **manim**. Remotion License: skip.
+using `t`. Skills: **blender-headless**, **mesh-retopo**, **tripo-mcp**,
+**theatre-js**. Remotion License: skip pack. Do not invent
+`{HOME}/repos/{skill}-toolkit`.
 
 ## Optional pin-to-footage
 

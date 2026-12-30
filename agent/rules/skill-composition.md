@@ -121,10 +121,13 @@ unrelated media or artifact kinds.
 20. **One-file code-drawn game / film / 3D walkthrough** →
     **code-drawn-media** (from-scratch three.js HTML, JS/Python frames,
     `window.render(t)` HUD, Playwright + ffmpeg, floor-plan tour). Four-bot
-    file handoff is **agent-graphs** inside that skill. Unlabeled generated
-    clips stay on **imagine**. Motion Canvas scenes stay on **motion-canvas**.
-    Labeled system GIFs stay on **system-flow-viz**. Do not pack Remotion or
-    blender-mcp. Do not grow **vibe-pm** into this media path.
+    file handoff is **agent-graphs** inside that skill. Headless Blender /
+    blender-mcp → **blender-headless**. Theatre.js sequences → **theatre-js**.
+    Instant Meshes / QuadriFlow → **mesh-retopo**. Tripo text-to-3D →
+    **tripo-mcp**. Unlabeled generated clips stay on **imagine**. Motion
+    Canvas scenes stay on **motion-canvas**. Labeled system GIFs stay on
+    **system-flow-viz**. Remotion License: skip pack. Do not grow
+    **vibe-pm** into this media path.
 21. **Landing / icon / logo / footer / motion galleries before generating
     UI** → **design-inspiration**. Aesthetic identity stays on
     **frontend-design**. Classic/desktop reskin stays on
@@ -154,6 +157,9 @@ unrelated media or artifact kinds.
     reskin → `classic-ui-reskin`. Agent/chat/SaaS React components →
     `affectui`. UI Moments gallery micro-interactions → `ui-moments`.
     Nine-pass anti-slop on an existing surface → `unslop`.
+    Headless Blender / blender-mcp → `blender-headless`. Theatre.js →
+    `theatre-js`. Instant Meshes / QuadriFlow → `mesh-retopo`. Tripo
+    text-to-3D → `tripo-mcp`. Remotion License: skip pack.
     Catalog dumps stay in `vendor-skill-catalogs` / palace; do not dual-load
     palace and disk copies of the same SKILL.md. Do not vendor affectUI
     `references/items/` or reconstruct Pro source. Do not vendor

@@ -274,8 +274,10 @@ Pro source. Distinct from `frontend-design` (new-UI identity) and
   (`TOGETHER_API_KEY`) is proven local-only.
 - Remotion License (`remotion-dev/remotion`, `remotion-dev/skills`) —
   source-available, not OSI. Do not pack the 14 agent skills.
-- GPL-3.0: ComfyUI, mcp-for-blender. Skip so this pack stays LGPL-shaped
-  (Apache-2.0 inbound already present; treat outbound as LGPLv3-compatible).
+- GPL-3.0 **source**: ComfyUI, mcp-for-blender addon. Skip so this pack
+  stays LGPL-shaped (Apache-2.0 inbound already present; treat outbound
+  as LGPLv3-compatible). Packed `blender-headless` is original prose that
+  names `uvx mcp-for-blender`; it does not vendor the addon.
 - open-design 566-file `SKILL.md` dump — skip like NVIDIA's 501.
 - Libraries already present or not skills: three.js, lottie-web, rembg
   (flipper-ir-library pins birefnet-general), Real-ESRGAN, Excalidraw app,
@@ -289,10 +291,12 @@ Pro source. Distinct from `frontend-design` (new-UI identity) and
 
 Public 2026-12 X article (status `2129165674765295713`) on
 `window.render(t)` HUD scenes. Methods folded into packed
-`code-drawn-media` (`references/motion-engineering.md`). Do **not** pack
-Remotion, blender-mcp, commercial text-to-3D MCPs, Instant Meshes,
-QuadriFlow, or Theatre.js. Motion Canvas and Manim Community stay the
-packed overlap. Unique phrase
+`code-drawn-media` (`references/motion-engineering.md`). Overlap skills
+(original pack prose, trees not vendored): `blender-headless`,
+`theatre-js` (`@theatre/core` Apache-2.0; `@theatre/studio` AGPL stays
+out), `mesh-retopo` (Instant Meshes BSD-3-style, QuadriFlow MIT),
+`tripo-mcp` (MIT MCP, commercial API, env names only). Remotion License:
+skip pack. Unique phrase
 `0x_rody motion engineering 2129165674765295713 render(t) 2026-12-05`.
 
 ## Routing

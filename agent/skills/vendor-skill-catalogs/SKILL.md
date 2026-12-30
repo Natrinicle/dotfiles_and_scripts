@@ -90,15 +90,20 @@ Post https://x.com/0x_rody/status/2129165674765295713 (article "Motion Engineeri
 | TypeScript vector explainer | `motion-canvas` | already packed |
 | Python math / diagram video | `manim` | Manim Community; article also lists `3b1b/manim` |
 
-Palace-only / skip pack:
+Packed original prose (do not vendor those trees):
+
+| Item | Invoke | Notes |
+|------|--------|-------|
+| blender -b -P / mcp-for-blender | `blender-headless` | GPL-3.0 addon stays out of the pack |
+| theatre-js/theatre | `theatre-js` | `@theatre/core` Apache-2.0; studio AGPL, not vendored |
+| wjakob/instant-meshes, hjwdzh/QuadriFlow | `mesh-retopo` | C++ CLIs, not vendored |
+| Tripo-Developer/tripo-mcp | `tripo-mcp` | MIT MCP, commercial API; env names only |
+
+Skip pack:
 
 | Item | Why |
 |------|-----|
 | remotion-dev/remotion | Remotion License (already skipped) |
-| ahujasid/blender-mcp | MCP, not a skill; optional reach from motion-engineering.md |
-| Tripo-Developer/tripo-mcp | commercial text-to-3D API |
-| wjakob/instant-meshes, hjwdzh/QuadriFlow | retopo libraries, no SKILL.md |
-| theatre-js/theatre | library, no SKILL.md |
 
 ## xlsx run
 
@@ -118,6 +123,6 @@ Index drawer (name + one-line) per repo. Full `SKILL.md` drawer only for a skill
 - Copy catalog dumps into `{AGENT_HOME}/skills` or invent `{HOME}/repos/{skill}-toolkit`
 - Mine NVIDIA's 501 `SKILL.md` files or open-design's 566-file dump
 - Dual-load a palace body as the live skill when a packed `SKILL.md` exists
-- Pack Remotion (non-OSI), `remotion-dev/skills`, GPL-3.0 (ComfyUI, mcp-for-blender), HyperFrames Pro reverse, or Hallmark until Together AI is proven local-only
+- Pack Remotion (non-OSI), `remotion-dev/skills`, GPL-3.0 **source** (ComfyUI, mcp-for-blender addon), HyperFrames Pro reverse, or Hallmark until Together AI is proven local-only. `blender-headless` is original prose that *names* `uvx mcp-for-blender`; it does not vendor the addon.
 - Put the nine vendor *catalog dumps*, the woodxbt 15-repo dump, the maxinspo 14-repo dump, or the 0x_rody motion-engineering article dump in the packed-skill table above; those indexes stay `vendor-skill-catalogs` / `woodxbt-fable-roundup` / `maxinspo-animation-roundup` / `0x-rody-motion-engineering`
 - Vendor affectUI `references/items/` (530 files) or reconstruct Pro source

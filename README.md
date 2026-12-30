@@ -36,7 +36,7 @@ out of exports via `${HOME}` / `{...}` placeholders.
 ├── share/                         # Optional unit files, libmagic, non-PATH assets
 ├── agent/                         # Shared Claude + Grok pack
 │   ├── rules/                     # 54 rules → ~/.claude/rules + ~/.grok/rules
-│   ├── skills/                    # 164 skills → ~/.claude/skills + ~/.grok/skills
+│   ├── skills/                    # 168 skills → ~/.claude/skills + ~/.grok/skills
 │   ├── agents/                    # 10 EGM personas → ~/.claude/agents + ~/.grok/agents
 │   ├── resources/                 # shared checklists + EGM docs → ~/.claude/resources
 │   ├── hooks/                     # spawn-subagent-local-pin.py, retarget-grok-plugin-symlinks.py, prefer-spawn-search.py, mempalace-postcompact-index.py, control-plane-exposure.py, sync-from-claude.sh, inject-global-memory.sh (register in settings.json)
@@ -191,7 +191,7 @@ Optional **MemPalace multi-RW hub** (Qdrant compose, systemd HTTP hub, write
 daemon, Claude/Grok client snippets): `examples/mempalace-multi-rw/`. Copy
 those units yourself; `install.sh` does not enable them.
 
-**Skills** (164) include packaging (`package-toolkit` classifies generic pack
+**Skills** (168) include packaging (`package-toolkit` classifies generic pack
 vs repo-specific product work, then resolves `general_pack` from host
 `toolkit-homes.yaml`; example under
 `package-toolkit/references/toolkit-homes.example.yaml`), scanners, PII detection, MemPalace
@@ -246,6 +246,10 @@ stay on `thread-screenshots-*`),
 `unslop` (nine-pass anti-slop on an existing UI; CC-BY-4.0 inbound, credit required),
 `affectui` (agent/chat/SaaS React components; MIT inbound; item docs stay in the clone; Pro token never packed),
 `manim` (Python math animation; original pack prose, MIT Manim Community; monorepo not vendored),
+`blender-headless` (bpy `-b -P` plus optional `uvx mcp-for-blender`; GPL addon not vendored),
+`theatre-js` (`@theatre/core` Apache-2.0; studio AGPL not vendored),
+`mesh-retopo` (Instant Meshes / QuadriFlow CLIs; C++ trees not vendored),
+`tripo-mcp` (MIT MCP wrapping a commercial Tripo API; env names only),
 `ui-moments` (guanmo-ai UI Moments CSS/HTML micro-interactions; original pack prose, MIT clone; gallery stays in `{HOME}/repos/external/ui-moments`),
 `leftover-account-sessions` (own-device ADB privacy audit: IME, appops, XPL-EX overlay, KDE Connect trusted names),
 `formbook` (markdown-first court-filing templates; Typst/formbook analysis),

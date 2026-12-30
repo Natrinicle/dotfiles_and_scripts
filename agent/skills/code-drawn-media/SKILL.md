@@ -26,6 +26,10 @@ Keep the first ask short.
 | Browser 3D tour from a floor plan + photos | **this skill** |
 | TypeScript vector explainer / `makeScene2D` | **motion-canvas** |
 | Python math / diagram animation | **manim** |
+| Headless Blender / blender-mcp | **blender-headless** |
+| Theatre.js sequence on a live page | **theatre-js** |
+| Instant Meshes / QuadriFlow retopo | **mesh-retopo** |
+| Tripo text-to-3D | **tripo-mcp** |
 | UI Moments-style CSS/HTML micro-interaction | **ui-moments** |
 | Animated GIF from code frames (JS) | **this skill** plus `gifenc` (`mattdesl/gifenc`, MIT) |
 | Labeled systems and data-flow GIFs | **system-flow-viz** |
@@ -66,7 +70,7 @@ Do not grow those skills to cover from-scratch HTML/JS/Python media.
   frame-perfect.
 - Multi-role motion: Director / Animator / Renderer / optional Modeler hand
   off through files (`shots.md`, `/scenes`, `/assets`, `/out`). Load
-  `references/motion-engineering.md`. Do not pack Remotion or blender-mcp.
+  `references/motion-engineering.md`. Remotion License: skip pack.
 - Walkthrough: list every measurement read from the plan and wait for
   confirm before modeling. Then eye-height shots vs the photos.
 - Impact sounds may lag the picture by one frame as a **choice**. Do not
