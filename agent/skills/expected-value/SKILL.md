@@ -92,9 +92,10 @@ lowers `p`. Shrink the brief (`local-brief`) or pick a bigger window.
 ## When to run the numbers
 
 Cached +EV (no spreadsheet): palace query, named-file read, one search
-command, one command piped into grep, direct local generate, helper
-script. Spawn a nested discovery loop (search → sub-search →
-sub-sub-search).
+command, one command piped into grep, direct local generate, existing
+helper. Write a new helper only when the same lookup will recur.
+One-off `rg` is cheaper than authoring a script. Spawn a nested
+discovery loop (search → sub-search → sub-sub-search).
 
 Run the 4-number check (`p`, `s`, `b`, binding resource) before:
 
@@ -130,6 +131,7 @@ at all: this skill.
 | One search “where is X” | tokens | Parent `rg` (including `$HOME` / two dirs) |
 | jadx / `libapp.so` / firmware discovery loop | context-window + compact | Spawn `dump-harvest` T2 (skill `model-router`); not parent xhigh, not Haiku |
 | One-shot “did this open the port” | tokens | Parent `ss \| grep` |
+| Two one-off greps this turn | tokens | Parent `rg`; do not write a helper |
 | Reusable router diagnostics (iptables, clients, stats) | tokens + time | Helper script |
 | Nested discovery “where is X” | context-window | Spawn (`C_parent_do` ≫ `C_reingest`) |
 | Parent context 80% full, large extract | context-window + compact | Spawn scoped cheap/local child |
@@ -146,6 +148,7 @@ at all: this skill.
 | “It's only tokens, not money” | Tokens, context-window, and parent compaction are ledger rows |
 | “Spawn is free on local” | Child fill + re-ingest + wait are not free; local compact is |
 | “I'll spawn a child to rg this dir” | Spawn tax + re-ingest exceeds one rg; parent runs the command |
+| “I'll write a helper for this one-off grep” | Authoring the helper costs more tokens than the greps. Helper only if that lookup will recur |
 | “Context is already here, I'll grep then grep then grep” | Nested sub-searches dump the expensive window; spawn a cheap/local child |
 | “Compaction is automatic, keep it on the parent” | Compaction is a billed parent pass (`C_compact_parent`) |
 | “Spawn a cloud T3 child to save compact” | Child work is still billed; the hedge is cheap/local plus small `C_reingest` |

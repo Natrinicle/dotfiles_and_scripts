@@ -1,3 +1,14 @@
+# Standalone source (no ~/.bash_aliases): probe PATH the same way cmds_exist does.
+if ! declare -F cmds_exist >/dev/null 2>&1; then
+  cmds_exist() {
+    local cmd
+    for cmd in "$@"; do
+      PATH="${PATH}:/usr/local/sbin:/usr/sbin:/sbin" command -v "$cmd" &>/dev/null || return 1
+    done
+    return 0
+  }
+fi
+
 if cmds_exist exiftool; then
   _is_camera_raw() {
     local f="$1" mime desc lower
@@ -82,13 +93,30 @@ if cmds_exist yt-dlp || cmds_exist youtube-dl; then
   _yt_dlp_best() {
     # Empty SSLKEYLOGFILE is still in some GUI/systemd sessions; strip it
     # so the EJS deno runtime can solve YouTube n-challenges.
-    local -a yt_env=()
+    local -a yt_env=() extra=()
     if [[ -z "${SSLKEYLOGFILE:-}" ]]; then
       yt_env=(env -u SSLKEYLOGFILE)
     fi
+    # Botgate ("Sign in to confirm you’re not a bot") needs a live YouTube
+    # session. Prefer an explicit browser/cookie jar over guest cookies.
+    if [[ -n "${YT_DLP_COOKIES_FROM_BROWSER:-}" ]]; then
+      extra+=(--cookies-from-browser "${YT_DLP_COOKIES_FROM_BROWSER}")
+    elif [[ -n "${YT_DLP_COOKIES:-}" && -f "${YT_DLP_COOKIES}" ]]; then
+      extra+=(--cookies "${YT_DLP_COOKIES}")
+    elif [[ -f "${HOME}/.config/yt-dlp/cookies.txt" ]]; then
+      extra+=(--cookies "${HOME}/.config/yt-dlp/cookies.txt")
+    fi
+    # youtube:bypass_native_jsi is not a real extractor arg (yt-dlp 2026.12.12).
+    # curl-cffi must be <0.18 (0.17.x) or impersonate is listed unsupported.
+    # Google cookies without YouTube LOGIN_INFO make yt-dlp pick logged-in
+    # clients (tv_downgraded/web) that then LOGIN_REQUIRED. Keep logged-out
+    # clients in the list so botgated videos still extract.
     "${yt_env[@]}" yt-dlp -f bestvideo+bestaudio/best --compat-options multistreams \
-      --extractor-args 'youtube:bypass_native_jsi' \
+      --impersonate chrome \
+      --extractor-args 'generic:impersonate' \
       --extractor-args 'youtubepot-bgutilhttp:base_url=http://127.0.0.1:4416' \
+      --extractor-args 'youtube:player_client=default,tv_samsung,visionos,mweb,tv_simply,web_safari,web' \
+      "${extra[@]}" \
       "$@"
   }
 
@@ -106,14 +134,10 @@ if cmds_exist yt-dlp; then
     _yt_dlp_best "$@"
   }
   function yt-dlp-ffcookies-best {
-    _yt_dlp_best --cookies-from-browser firefox:~/.mozilla/firefox/25g66ptz.default-release \
-      --user-agent 'Mozilla/5.0 (X11; Linux x86_64; rv:109.0) Gecko/20100101 Firefox/109.0' \
-      "$@"
+    _yt_dlp_best --cookies-from-browser "${YT_DLP_FIREFOX_PROFILE:-firefox}" "$@"
   }
   function yt-dlp-bravecookies-best {
-    _yt_dlp_best --cookies-from-browser chrome:~/.config/BraveSoftware/Brave-Browser \
-      --user-agent 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/110.0.0.0 Safari/537.36' \
-      "$@"
+    _yt_dlp_best --cookies-from-browser "${YT_DLP_BRAVE_PROFILE:-brave}" "$@"
   }
 elif cmds_exist youtube-dl; then
   function yt-dlp-best {

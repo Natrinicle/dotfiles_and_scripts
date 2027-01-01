@@ -73,6 +73,8 @@ names it. Do not `mempalace sync` in a way that prunes those drawers.
 | plusxbt 8-repo agent memory roundup | palace `plusxbt 8-repo agent memory roundup 2128091185239486842 2026-12-02`; cherry-pick into host MemPalace; do not install a second memory stack |
 | maxinspo 14-repo animation roundup | palace `maxinspo animation 14 repos affectui remotion skills 2026-12-18` |
 | 0x_rody Grok Bot motion engineering article | palace `0x_rody motion engineering 2129165674765295713 render(t) 2026-12-05`; methods fold into `code-drawn-media` |
+| awe0_io 8-lib audio visualize roundup | palace `awe0_io audio visualize 8 libs 2138949970967613666 2027-01-01` |
+| RealMarvelX frontend design 10-repo roundup | palace `RealMarvelX frontend design 10 repos 2138882772701708609 2027-01-01` |
 | Packed papercraft / anidoodle / unslop (provenance) | palace `papercraft three.js paper reconstruction skill 2026-11-29` / `anidoodle 32-style canvas doodle engine skill 2026-11-29` / `unslop anti-AI UI craft nine-pass skill 2026-11-29`; invoke the host skills, do not dual-load |
 | Packed affectui (provenance) | palace `affectui React agent UI skill 2026-12-19`; invoke the host skill, item docs stay in `{HOME}/repos/external/affectui` |
 | Manim Community (original pack prose) | palace `Manim Community MIT uv tool Scene construct 2026-12-19`; skill `manim` |
@@ -80,6 +82,10 @@ names it. Do not `mempalace sync` in a way that prunes those drawers.
 | Theatre.js (original pack prose) | palace `theatre-js @theatre/core Apache studio AGPL 2026-12-28`; skill `theatre-js` |
 | Instant Meshes / QuadriFlow (original pack prose) | palace `mesh-retopo Instant Meshes QuadriFlow 2026-12-28`; skill `mesh-retopo` |
 | Tripo MCP (original pack prose; commercial API) | palace `tripo-mcp MIT commercial Tripo API 2026-12-28`; skill `tripo-mcp` |
+| Web Audio spectrum / waveform (original pack prose) | palace `audio-visualize Web Audio spectrum waveform 2027-01-01`; skill `audio-visualize` |
+| Agentic design production inspect (original pack prose) | palace `agentic-design Apache production inspect DESIGN.md 2027-01-01`; skill `agentic-design` |
+| frontend-inspo-mcp (original pack prose) | palace `frontend-inspo-mcp MIT npx local 2027-01-01`; skill `frontend-inspo` |
+| superdesign / scroll-world / better-react skip | palace `superdesign SaaS login credits skip pack 2027-01-01` / `scroll-world Higgsfield Monid skip pack 2027-01-01` / `better-react-web-ui non-OSI extra restrictions skip pack 2027-01-01` |
 | UI Moments gallery (original pack prose; clone is reach) | palace `ui-moments guanmo-ai MIT originals loaders orbit-pair 2026-12-19`; skill `ui-moments`; packed demo `agent/skills/ui-moments/examples/demo.html`; clone `{HOME}/repos/external/ui-moments` |
 | Hallmark / HyperFrames skip (palace-only) | palace `hallmark Together AI skip pack 2026-11-30` / `hyperframes telemetry Pro reverse skip pack 2026-11-30` |
 | remotion-dev/skills skip | palace `remotion-dev skills skip pack Remotion License 2026-12-19` |

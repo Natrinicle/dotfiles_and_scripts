@@ -36,7 +36,7 @@ out of exports via `${HOME}` / `{...}` placeholders.
 ├── share/                         # Optional unit files, libmagic, non-PATH assets
 ├── agent/                         # Shared Claude + Grok pack
 │   ├── rules/                     # 54 rules → ~/.claude/rules + ~/.grok/rules
-│   ├── skills/                    # 168 skills → ~/.claude/skills + ~/.grok/skills
+│   ├── skills/                    # 171 skills → ~/.claude/skills + ~/.grok/skills
 │   ├── agents/                    # 10 EGM personas → ~/.claude/agents + ~/.grok/agents
 │   ├── resources/                 # shared checklists + EGM docs → ~/.claude/resources
 │   ├── hooks/                     # spawn-subagent-local-pin.py, retarget-grok-plugin-symlinks.py, prefer-spawn-search.py, mempalace-postcompact-index.py, control-plane-exposure.py, sync-from-claude.sh, inject-global-memory.sh (register in settings.json)
@@ -160,8 +160,9 @@ case history are background; ask only when the words support two readings),
 `public-api-auth` (WAN/public APIs need strong auth; a reverse proxy is not
 auth), `ask-before-remote-actions` (local-first: ask before commit, push, PR
 comment, or server mutate; signed commits use `gpg-git-commit`),
-`prefer-helper-scripts` (if pinentry or session dbus is a repeatable sequence,
-write or call a PATH helper instead of re-deriving it in the parent),
+`prefer-helper-scripts` (call an existing PATH helper; write a new one when
+the same lookup will recur, or when pinentry/session dbus is a repeatable
+host procedure; one-off `rg` is cheaper than a script),
 `prefer-updates-before-workarounds` (check for a
 newer version of the installed wrapper before extract-and-run),
 `prefer-pipx` (Python CLI / PyPI apps install via pipx, not `pip --user` or apt `python3-<name>`),
@@ -182,7 +183,7 @@ is the commit; later sessions query the palace first),
 (file necessary pieces to MemPalace before parent compact so later lookup
 has full drawers; the compact summary is not filing; PostCompact mines
 `compaction/INDEX.md` as a pointer only),
-`subagents-first` (spawn large work and nested discovery loops; parent runs one search command, including `$HOME` / two dirs, or one command piped into grep; hook `prefer-spawn-search` denies compound search or too many distinct grep/rg/find trees in 10 minutes (default 6); `list_dir` / Glob and same-tree repeats do not count; after a deny, spawn — serial tree-hops fill the window; agent-home plus general pack → `harness-rg`; every spawn uses `model-router`; dump-harvest is T2 effort high, not xhigh/Fable, not Haiku; Ollama overload may fall back to T1; reusable multi-grep diagnostics → helper script; several independent units → `agent-graphs`),
+`subagents-first` (spawn large work and nested discovery loops; parent runs one search command, including `$HOME` / two dirs, or one command piped into grep; hook `prefer-spawn-search` denies compound search or too many distinct grep/rg/find trees in 10 minutes (default 6); `list_dir` / Glob and same-tree repeats do not count; after a deny, spawn — serial tree-hops fill the window; agent-home plus general pack → `harness-rg`; every spawn uses `model-router`; dump-harvest is T2 effort high, not xhigh/Fable, not Haiku; Ollama overload may fall back to T1; one-off `rg` stays `rg`; helper only if the same lookup will recur; several independent units → `agent-graphs`),
 `expected-value` (take an expensive action only with an edge; ledger is USD, tokens, wall-clock, context-window, and parent compaction; spawn value is parent context saved vs re-ingest; independent path loads stay on `independent-path-cost-benefit`),
 `agent-graphs` (shape of multi-agent work: splitter, isolated workers, code nodes, blast-radius gate; inner retry is `loop-until-green`),
 `cups-custom-backend` (KDE Printers list is configured dests; last-seen discovery; `retry-job` holds jobs while the printer is off), etc.
@@ -191,7 +192,7 @@ Optional **MemPalace multi-RW hub** (Qdrant compose, systemd HTTP hub, write
 daemon, Claude/Grok client snippets): `examples/mempalace-multi-rw/`. Copy
 those units yourself; `install.sh` does not enable them.
 
-**Skills** (168) include packaging (`package-toolkit` classifies generic pack
+**Skills** (171) include packaging (`package-toolkit` classifies generic pack
 vs repo-specific product work, then resolves `general_pack` from host
 `toolkit-homes.yaml`; example under
 `package-toolkit/references/toolkit-homes.example.yaml`), scanners, PII detection, MemPalace
@@ -250,6 +251,9 @@ stay on `thread-screenshots-*`),
 `theatre-js` (`@theatre/core` Apache-2.0; studio AGPL not vendored),
 `mesh-retopo` (Instant Meshes / QuadriFlow CLIs; C++ trees not vendored),
 `tripo-mcp` (MIT MCP wrapping a commercial Tripo API; env names only),
+`audio-visualize` (Web Audio spectrum / waveform / Milkdrop; original pack prose; AGPL audioMotion-analyzer and LGPL peaks.js named only),
+`agentic-design` (production inspect / DESIGN.md / rendered review; original pack prose, Apache-2.0 process not vendored; identity stays `frontend-design`),
+`frontend-inspo` (local MIT MCP `npx -y frontend-inspo-mcp`; original pack prose; license check before paste),
 `ui-moments` (guanmo-ai UI Moments CSS/HTML micro-interactions; original pack prose, MIT clone; gallery stays in `{HOME}/repos/external/ui-moments`),
 `leftover-account-sessions` (own-device ADB privacy audit: IME, appops, XPL-EX overlay, KDE Connect trusted names),
 `formbook` (markdown-first court-filing templates; Typst/formbook analysis),

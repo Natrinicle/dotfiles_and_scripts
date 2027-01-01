@@ -299,6 +299,40 @@ out), `mesh-retopo` (Instant Meshes BSD-3-style, QuadriFlow MIT),
 skip pack. Unique phrase
 `0x_rody motion engineering 2129165674765295713 render(t) 2026-12-05`.
 
+## audio-visualize (original pack prose)
+
+Public 2027-01-01 X roundup (status `2138949970967613666`) of eight
+Web Audio libraries. Packed `audio-visualize` is original pack prose.
+Do **not** vendor the libraries. AGPL-3.0 `audioMotion-analyzer` and
+LGPL-3.0 `peaks.js` are named only. Skip waveform-playlist skill dumps.
+Unique phrase
+`awe0_io audio visualize 8 libs 2138949970967613666 2027-01-01`.
+
+## agentic-design + frontend-inspo (original pack prose)
+
+Public 2027-01-01 X roundup (status `2138882772701708609`) of ten
+frontend-agent GitHub items.
+
+- `agentic-design` — original pack prose for production inspect /
+  `DESIGN.md` / evidence-first review. Apache-2.0 Hyper-AI-Lab process;
+  clone `{HOME}/repos/external/agentic-design` snapshot
+  `b021fdf581b033c9ed1c0a43759a1ea0054094c7`. Do **not** vendor
+  `references/`. Identity briefs stay on `frontend-design`.
+- `frontend-inspo` — original pack prose for MIT local MCP
+  `frontend-inspo-mcp` (`npx -y frontend-inspo-mcp`). Clone
+  `{HOME}/repos/external/frontend-inspo-mcp` snapshot
+  `dad0c945f3518576d9159d5a77c975e9bfb61b58`. Copyright (c) 2026
+  notsointresting. Returned code is reference data; check license
+  before paste. Do **not** vendor the server.
+
+Skip pack: Superdesign (SaaS login/credits), scroll-world (Higgsfield /
+Monid paid video; HUD stays `code-drawn-media`), better-react-web-ui
+(non-OSI extra restrictions), better-design (SaaS MCP), Sharp-design
+and universal-ui-skills dumps, screenshot-to-code (app),
+web-element-repositories (URL dump / `design-inspiration`). Unique
+phrase
+`RealMarvelX frontend design 10 repos 2138882772701708609 2027-01-01`.
+
 ## Routing
 
 Do not keep a second copy of these skills in an “external pack” or

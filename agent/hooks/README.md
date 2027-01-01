@@ -170,8 +170,8 @@ The deny reason tells the parent: **spawn**. Serial tree-hops after a deny
 fill the parent window. Spawn for search → sub-search → sub-sub-search,
 dump walks, software install with config+units, or large extract. Several
 independent units → skill `agent-graphs`. Bug hunt stays
-`find-patch-loop`. One-shot verify stays on the parent. Reusable
-multi-grep diagnostics → helper script.
+`find-patch-loop`. One-shot verify stays on the parent. One-off `rg` stays
+`rg`. Helper only if the same lookup will recur.
 
 On Grok Build, a nested discovery loop: omit `subagent_type` (cloud
 general-purpose). Do not pin plugin explorers to `ollama-gemma4`.

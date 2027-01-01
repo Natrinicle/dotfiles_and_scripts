@@ -28,7 +28,8 @@ stay on the parent. Agent-home plus general pack: `harness-rg`.
 | One command piped into grep (`ss \| grep 11434`) | Parent |
 | Agent-home plus general pack (`harness-rg`) | Parent (`prefer-helper-scripts`) |
 | Existing helper script | Parent (`prefer-helper-scripts`) |
-| More than one command, or reusable multi-grep diagnostics | Prefer a helper script; spawn only if the work is still large |
+| One-off extra greps this turn | Parent `rg` — do not write a helper |
+| Same lookup will recur (same API, same tree, same diagnostic bundle) | Helper this turn (`prefer-helper-scripts`); spawn only if still large |
 | Discovery loop (many rg/read/strings/jadx/Ghidra/REA in one dump or several trees) | Spawn. Parent compact is the cost. |
 | One large child-capable unit | `spawn_subagent` |
 | Several units that do not consume each other's output, or a gate / named output between steps | skill **agent-graphs** (workflow `agent-graph`). Inner retry is **loop-until-green**. |
@@ -54,8 +55,8 @@ the parent “so the graph has context”.
 - Single search commands: `rg`, `grep`, `find`, `list_dir` (including `$HOME` / `~/repos` / two dirs / cwd), `git status`
 - One-shot pipes into grep (`ss | grep 11434` to verify a port opened)
 - Agent-home plus general pack in one command: `harness-rg`
-- Calling an existing helper; writing one when the sequence is more than a
-  single command **and** looks useful later (`prefer-helper-scripts`)
+- Calling an existing helper; writing one when the same lookup will recur
+  (`prefer-helper-scripts`). One-off greps stay `rg`.
 - Asking the user; landing approvals (commit / push / server)
 - Synthesizing child reports into the user-facing answer
 - Verification the user named, or a second look at child claims
@@ -120,6 +121,7 @@ Retry 503 once; then T1 is allowed. A slow VRAM load is not overload.
   the hits.
 - Inline a reusable multi-command host procedure when a helper exists or
   should (router iptables/clients/stats). A one-shot verify stays here.
+  Do not write a helper for a one-off search.
 - Run a nested discovery loop on the parent (hits → more searches → more
   searches). Escape: `SUBAGENTS_FIRST_ALLOW_PARENT_SEARCH=1`. After a
   deny, spawn. Serial tree-hops after a deny fill the window.
@@ -137,6 +139,7 @@ multi-file implementation). It does not override a single search command.
 | Excuse | Reality |
 |--------|---------|
 | “I'll spawn a child to rg this dir” | Spawn tax + re-ingest exceeds one rg; parent runs the command |
+| “Two greps this turn, I'll write a helper” | One-off greps are cheaper than the script. Helper only if that lookup will recur |
 | “Hook denied one rg” | One rg/grep stays on the parent. Deny is compound search or too many distinct grep trees; `list_dir` does not count |
 | “Loop denied; I'll list_dir each tree here” | Serial parent walks fill the window; spawn |
 | “Faster to grep here” | Yes for one command; spawn when the next step is nested sub-searches |

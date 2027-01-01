@@ -40,9 +40,10 @@ their own edge. Cap `N` so the parent can still answer.
 ## Cheap vs expensive
 
 Skip the spreadsheet: palace query, named file, one search command,
-one command piped into grep, direct local generate, helper script.
-Reusable multi-grep diagnostics belong in a helper. Spawn a nested
-discovery loop (search → sub-search → sub-sub-search).
+one command piped into grep, direct local generate, existing helper.
+Write a new helper only when the same lookup will recur. One-off `rg`
+is cheaper than authoring a script. Spawn a nested discovery loop
+(search → sub-search → sub-sub-search).
 
 Run the 4-number check (`p`, stake, payoff, binding resource) before cloud
 spawn, extra children, browser, crawl, REA, full suite, image/video, or

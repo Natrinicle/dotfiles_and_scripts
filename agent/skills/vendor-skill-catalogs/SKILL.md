@@ -105,6 +105,40 @@ Skip pack:
 |------|-----|
 | remotion-dev/remotion | Remotion License (already skipped) |
 
+## Inbound audio visualize (awe0_io roundup, packed 2027-01-01)
+
+Index unique phrase: `awe0_io audio visualize 8 libs 2138949970967613666 2027-01-01`
+
+Post https://x.com/awe0_io/status/2138949970967613666 (2027-01-01). Eight Web Audio libraries. Packed original prose **audio-visualize**; do not vendor the trees. AGPL audioMotion-analyzer and LGPL peaks.js are named only. Skip waveform-playlist skill dumps.
+
+| Task | Invoke | Palace unique phrase | Notes |
+|------|--------|----------------------|-------|
+| Spectrum / waveform / Milkdrop overlay | `audio-visualize` | `audio-visualize Web Audio spectrum waveform 2027-01-01` | original pack prose |
+
+## Inbound frontend-agent repos (RealMarvelX roundup, packed 2027-01-01)
+
+Index unique phrase: `RealMarvelX frontend design 10 repos 2138882772701708609 2027-01-01`
+
+Post https://x.com/RealMarvelX/status/2138882772701708609 (2027-01-01). Ten GitHub items. Pack unique OSI original prose; palace-index the rest.
+
+| Task | Invoke | Palace unique phrase | Clone / notes |
+|------|--------|----------------------|---------------|
+| Production inspect / DESIGN.md / rendered review | `agentic-design` | `agentic-design Apache production inspect DESIGN.md 2027-01-01` | `${HOME}/repos/external/agentic-design` Apache-2.0; fold review into one skill; identity stays **frontend-design** |
+| Local MCP component/code pull | `frontend-inspo` | `frontend-inspo-mcp MIT npx local 2027-01-01` | `${HOME}/repos/external/frontend-inspo-mcp` MIT; `npx -y frontend-inspo-mcp`; copyright check before paste |
+
+Palace-only / skip pack:
+
+| Task | Why | Palace unique phrase |
+|------|-----|----------------------|
+| Superdesign | SaaS login / credits at superdesign.dev | `superdesign SaaS login credits skip pack 2027-01-01` |
+| scroll-world | Higgsfield / Monid paid video; HUD stays **code-drawn-media** | `scroll-world Higgsfield Monid skip pack 2027-01-01` |
+| better-react-web-ui | non-OSI extra restrictions; 264-skill dump | `better-react-web-ui non-OSI extra restrictions skip pack 2027-01-01` |
+| better-design | SaaS MCP / free-key cloud | index in roundup |
+| Sharp-design | 11-aesthetic dump | index in roundup |
+| universal-ui-skills | 52-skill dump / **unslop** overlap | index in roundup |
+| screenshot-to-code | app, not a skill | index in roundup |
+| web-element-repositories | URL dump / **design-inspiration** overlap | index in roundup |
+
 ## xlsx run
 
 ```bash
@@ -124,5 +158,5 @@ Index drawer (name + one-line) per repo. Full `SKILL.md` drawer only for a skill
 - Mine NVIDIA's 501 `SKILL.md` files or open-design's 566-file dump
 - Dual-load a palace body as the live skill when a packed `SKILL.md` exists
 - Pack Remotion (non-OSI), `remotion-dev/skills`, GPL-3.0 **source** (ComfyUI, mcp-for-blender addon), HyperFrames Pro reverse, or Hallmark until Together AI is proven local-only. `blender-headless` is original prose that *names* `uvx mcp-for-blender`; it does not vendor the addon.
-- Put the nine vendor *catalog dumps*, the woodxbt 15-repo dump, the maxinspo 14-repo dump, or the 0x_rody motion-engineering article dump in the packed-skill table above; those indexes stay `vendor-skill-catalogs` / `woodxbt-fable-roundup` / `maxinspo-animation-roundup` / `0x-rody-motion-engineering`
+- Put the nine vendor *catalog dumps*, the woodxbt 15-repo dump, the maxinspo 14-repo dump, the 0x_rody motion-engineering article dump, the awe0_io 8-lib dump, or the RealMarvelX 10-repo dump in the packed-skill table above; those indexes stay `vendor-skill-catalogs` / `woodxbt-fable-roundup` / `maxinspo-animation-roundup` / `0x-rody-motion-engineering` / `awe0-io-audio-visualize` / `RealMarvelX-frontend-design`
 - Vendor affectUI `references/items/` (530 files) or reconstruct Pro source

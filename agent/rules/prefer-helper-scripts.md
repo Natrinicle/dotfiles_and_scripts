@@ -10,22 +10,27 @@ dbus, PATH bootstrapping, retries around a local binary), **do not re-derive
 it in the parent thought loop**. Look for a helper **before** inlining or
 spawning a child to run the same steps.
 
+A helper pays off when the **same lookup will recur** (same API, same tree,
+same diagnostic bundle). A one-off search stays `rg` / `grep`. Authoring a
+script for a one-time hunt costs more tokens than the greps.
+
 **Do this first:**
 
 1. Look on `PATH`, `{AGENT_HOME}/scripts/`, and the general pack `bin/` for a
    helper.
 2. If it exists, **call it**. Do not inline the same kdialog / pinentry /
    KWin / loopback steps as a one-off compound command.
-3. If the work is **more than a single command**, strongly consider writing a
-   helper this turn, then call it. Copy it into the general pack `bin/` plus
-   `{AGENT_HOME}/scripts/` (and `~/.local/bin`).
-4. If **multiple greps** are required **and** the same bundle looks useful
-   later, write a helper this turn. Router diagnostics (iptables, current
-   clients, system statistics) is that shape. A one-shot verify
-   (`ss -tnp | grep 11434` to check a port opened) stays on the parent —
-   spawn tax exceeds the output, and a helper for a one-time check is waste.
-5. If it is missing and you are about to reconstruct **3+** of those steps,
-   **write the helper this turn** (same copy path), then call it.
+3. Write a new helper this turn only when that lookup will be repeated.
+   Copy it into the general pack `bin/` plus `{AGENT_HOME}/scripts/` (and
+   `~/.local/bin`), then call it. Two greps in this turn are still one-off
+   unless the same bundle will be searched again.
+4. Reusable multi-grep diagnostics (router iptables, current clients,
+   system statistics) is that shape. A one-shot verify (`ss -tnp | grep
+   11434` to check a port opened) stays on the parent — spawn tax exceeds
+   the output, and a helper for a one-time check is waste.
+5. If it is missing and you are about to reconstruct **3+** of those
+   host-procedure steps (pinentry, dialogs, session dbus), **write the
+   helper this turn** (same copy path), then call it.
 
 Do not spawn a subagent only to run a short command sequence a helper should
 own. A single command (`rg`, `systemctl status`, `git status`) and a single
@@ -57,6 +62,7 @@ live sqlite is locked). Fallback: `~/.zuliprc` HTTP Basic against
 
 ## Do not
 
+- Write a helper for a one-off search. Call `rg` instead.
 - Spend thought cycles rediscovering session `DISPLAY` / `WAYLAND_DISPLAY` /
   `DBUS_SESSION_BUS_ADDRESS` for pinentry.
 - Inline `kdialog --password` plus a throwaway `/tmp` gpg wrapper.

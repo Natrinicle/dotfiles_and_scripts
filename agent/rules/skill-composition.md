@@ -67,11 +67,11 @@ unrelated media or artifact kinds.
     retry is **loop-until-green**. Do not dump a studio catalog of GitHub
     URLs (Craft app suite included) into any of those skills.
 12. **Repeatable host procedure vs thought loop** → **prefer-helper-scripts**.
-    If pinentry, dialogs, session dbus, or any **more-than-one-command** host
-    sequence can be a shell script, write or call that helper. One-shot pipes
-    (`ss | grep PORT`) stay on the parent. Multiple greps that look reusable
-    (router diagnostics) become a helper. Do not spawn a child only to run
-    that sequence. Do not grow a skill into a dump of one-off compound
+    Pinentry, dialogs, session dbus: write or call a helper. One-off
+    searches stay `rg` / `grep` / one piped grep. Write a search helper
+    only when the same API, tree, or diagnostic bundle will be searched
+    again (router diagnostics). Do not spawn a child only to run that
+    sequence. Do not grow a skill into a dump of one-off compound
     commands.
 13. **Security hunt vs hunt-and-patch** → **security-audit** (coverage-ledger,
     findings.json, no patcher) vs **find-patch-loop** (bug-finder /
@@ -126,12 +126,18 @@ unrelated media or artifact kinds.
     Instant Meshes / QuadriFlow → **mesh-retopo**. Tripo text-to-3D →
     **tripo-mcp**. Unlabeled generated clips stay on **imagine**. Motion
     Canvas scenes stay on **motion-canvas**. Labeled system GIFs stay on
-    **system-flow-viz**. Remotion License: skip pack. Do not grow
+    **system-flow-viz**. Web Audio spectrum / waveform / Milkdrop →
+    **audio-visualize**. Paid scroll-world / Higgsfield / Monid skip pack;
+    HUD still **code-drawn-media**. Remotion License: skip pack. Do not grow
     **vibe-pm** into this media path.
 21. **Landing / icon / logo / footer / motion galleries before generating
     UI** → **design-inspiration**. Aesthetic identity stays on
-    **frontend-design**. Classic/desktop reskin stays on
+    **frontend-design**. Production inspect / DESIGN.md / rendered review
+    → **agentic-design**. Local MCP component/code pull →
+    **frontend-inspo**. Classic/desktop reskin stays on
     **classic-ui-reskin**. Do not grow frontend-design into a URL dump.
+    Superdesign / better-design SaaS skip pack. web-element-repositories
+    stays design-inspiration. screenshot-to-code is an app, not a skill.
 22. **Dead code vs readability vs footprint** → **shrink-anything** for
     unused code, files, dependencies, and assets, with the project's own
     tests as the gate and byte-for-byte undo. Readability without deleting
@@ -150,16 +156,20 @@ unrelated media or artifact kinds.
     `${HOME}/repos/external/<repo>`. Cherry-pick into `general_pack` like
     other THIRD-PARTY inbound. Bundled docx/pdf/pptx stay those skills.
 25. **Papercraft vs fold-out vs anidoodle vs code-drawn-media vs unslop vs
-    frontend-design vs affectui vs ui-moments.** Printable 2D coloring sheets →
+    frontend-design vs affectui vs ui-moments vs agentic-design vs
+    frontend-inspo.** Printable 2D coloring sheets →
     `fold-out-coloring-page`. Folded-paper 3D reconstruction → `papercraft`.
     32-style doodle videos → `anidoodle`. Generic canvas/ffmpeg clips →
-    `code-drawn-media`. New UI identity → `frontend-design`. Classic/desktop
+    `code-drawn-media`. New UI identity → `frontend-design`. Production
+    inspect / DESIGN.md / rendered review → `agentic-design`. Local MCP
+    component/code pull → `frontend-inspo`. Classic/desktop
     reskin → `classic-ui-reskin`. Agent/chat/SaaS React components →
     `affectui`. UI Moments gallery micro-interactions → `ui-moments`.
     Nine-pass anti-slop on an existing surface → `unslop`.
     Headless Blender / blender-mcp → `blender-headless`. Theatre.js →
     `theatre-js`. Instant Meshes / QuadriFlow → `mesh-retopo`. Tripo
-    text-to-3D → `tripo-mcp`. Remotion License: skip pack.
+    text-to-3D → `tripo-mcp`. Web Audio spectrum / waveform →
+    `audio-visualize`. Remotion License: skip pack.
     Catalog dumps stay in `vendor-skill-catalogs` / palace; do not dual-load
     palace and disk copies of the same SKILL.md. Do not vendor affectUI
     `references/items/` or reconstruct Pro source. Do not vendor
